@@ -1,0 +1,267 @@
+# User Prompts Log
+
+*Conversation ID: `afbbdb9f-9479-4505-bc80-778feab6670d` · Workspace: `d:\Experiments\git avalanche 2026 prompathon`*
+
+> **Instruction for all agents:** Every agent working in this workspace **must** append every new user prompt to this file (`Prompts.md`) in chronological order (`## Prompt N`), including its **Local & UTC timestamps**, **open/referenced files**, the **verbatim prompt**, and a concise summary of **all context retrieved** (files read, searches run, commands executed, and key findings). Also enforced via [`AGENTS.md`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/AGENTS.md).
+
+---
+
+## Prompt 1
+
+- **Timestamp (Local):** `2026-11-30T17:07:04+05:30`
+- **Timestamp (UTC):** `2026-11-30T11:37:04Z`
+- **Open / Referenced Files:**
+  - `d:\Experiments\git avalanche 2026 prompathon\research.md` (referenced 3× via `@[...]`, also open in editor)
+
+### Verbatim Prompt
+
+```text
+@[d:\Experiments\git avalanche 2026 prompathon\research.md] 
+for every red dot metric (🔴), redo research as deeply as possible. 
+
+important: We are currently not building the product. we are simply showing the competition what we have chosen how good it is according to the competition criteria and how a really good prompt can help this idea come to life. under feasibility, you can even add a proposed tech stack:
+
+1. flutter+firebase
+2. an option to capture images of surplus piles through flutter android app
+3. a classification model with rag to understand which pile is reducing over time as observed through cctv and which pile is growing over time to classify them as supplies pile and surplus pile respectively. 
+
+for the judges part, just remove the whole section. we will optimise for faculty of the IS department of git and mostly Mrs. Anusha P.C. who is listed as the faculty coordinator on the website itself. 
+
+do the field survey online and try to scrape data and find out the resellers or at least estimate them on how many as listed on gbp's and multiply by an estimate of what percent such small businesses will be listed as a gbp.@[d:\Experiments\git avalanche 2026 prompathon\research.md] @[d:\Experiments\git avalanche 2026 prompathon\research.md]
+```
+
+### Context Retrieved With This Prompt
+
+1. **Workspace Inspection:**
+   - Read `d:\Experiments\git avalanche 2026 prompathon\research.md` (516 lines) and listed workspace directory (`research.md`).
+2. **Competitor Verification (Web Search):**
+   - **MaalGodaam:** Confirmed no live commercial construction-surplus marketplace exists under this name in India (generic Hindi/Urdu term for goods warehouse; only an unverified GitHub repo exists).
+   - **ZiNterio Surplus:** Verified (`zinterio.in`, Mangaluru, Karnataka) as an active circular community facilitation platform for reusable construction and interior material surplus with manual user-to-user listings.
+   - **NxtBrick:** Identified `@NxtBrick` (Linktree) as an early-stage/concept surplus-inventory marketplace handle (distinct from Bigbloc's *NXTBLOC* AAC blocks and Europe's *NXT Brick*).
+   - **Adjacent Platforms:** Verified **MatWo** (`matwo.in`), **BuilditIndia** (`builditindia.com`), and **HomeRun**.
+3. **Privacy & Legal Compliance (Web Search):**
+   - **Digital Personal Data Protection (DPDP) Act, 2023:** CCTV of identifiable individuals is digital personal data (employers/sites = Data Fiduciaries). **Section 7(i)** permits workplace CCTV for asset security without explicit consent when paired with gate signage, purpose limitation, auto-purge schedules, and **Section 8(5)** security safeguards (encryption, role-based access, audit logs). AI/biometric tracking draws stricter scrutiny.
+4. **Funding Schemes (Web Search):**
+   - **Startup India Seed Fund Scheme (SISFS):** Up to ₹20 lakh grant (PoC/prototype) + up to ₹50 lakh debt/convertible debentures.
+   - **Karnataka ELEVATE:** Up to ₹50 lakh equity-free seed grant (*Beyond Bengaluru* track).
+   - **Regional Incubators:** **CNEST** (TBI 2.0 at KLE Tech, Belagavi, ₹10 lakh equity-free seed support) and **KLS GIT GRID**.
+5. **KLS GIT & ISE Department Context (Web Fetch & Web Search):**
+   - Fetched `git.edu/campus-life/avalanche/`, `git.edu/sitemap.xml`, `git.edu/programmes/ug/ise/academics`, and `git.edu/programmes/ug/cseai/academics`.
+   - Verified KLS GIT ISE HOD (**Prof. Rakesh J. Kadkol**), department focus areas (AI/ML, Data Science, IoT, Cloud Computing), and **ACM Student Chapter**; aligned pitch to **Mrs. Anusha P.C.** (Faculty Coordinator) and ISE faculty.
+6. **Belagavi Field Data & Online Reseller Survey (Web Search):**
+   - **C&D Waste:** Belagavi **CITIIS 2.0 (VIISWAS, ₹135 cr)** blueprint proposes a **50-tonne-per-day (TPD) C&D waste processing facility at Alarwad and Turmuri (~₹12.92 cr)**.
+   - **Construction Sites:** Verified **BUDA's 58-village expansion** (incl. Kanabargi Scheme No. 61, ~₹137 cr allocation) alongside **Belagavi City Corporation (BCC)** online building-plan approvals and the **Cantonment Board** (~416–460 RERA projects, 2,916 D&B profiles).
+   - **Online Directory Counts (Justdial & IndiaMART Belagavi):** **540–550+** building-material dealers (incl. **130–136+** tile dealers and timber merchants in Gandhi Nagar, Autonagar, Khade Bazaar) and **150–160+** verified scrap dealers/buyers (incl. **47+** steel scrap buyers across Udyambag, Shahapur, Machche, Khanapur Rd, Kaktives Rd, Kakati).
+   - **GBP Multiplier Model:** Using the ~35–40% SMB Google Business Profile (GBP) adoption benchmark (BrightLocal/industry; higher in Indian retail via Google Pay for Business's 23M+ merchants), estimated **~830–1,100** total material/hardware outlets (50–65% coverage) and **~440–640** total scrap/salvage resellers (25–35% coverage), totaling **~1,270–1,740** local resellers/buyers.
+
+---
+
+## Prompt 2
+
+- **Timestamp (Local):** `2026-12-01T20:36:21+05:30`
+- **Timestamp (UTC):** `2026-12-01T15:06:21Z`
+- **Active Document:** `d:\Experiments\git avalanche 2026 prompathon\research.md` (cursor at line 38)
+- **Other Open Documents:**
+  - `d:\Experiments\git avalanche 2026 prompathon\3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+
+### Verbatim Prompt
+
+```text
+make a new file called "Prompts.md" and put all user rpompts in that file with timestamps and context retrieved with it.
+```
+
+### Context Retrieved With This Prompt
+
+1. **Conversation Transcript Inspection:**
+   - Queried `C:\Users\Salil\.gemini\antigravity\brain\afbbdb9f-9479-4505-bc80-778feab6670d\.system_generated\logs\transcript.jsonl` to extract all `USER_INPUT` records verbatim along with their UTC timestamps, local timestamps, and attached/open document metadata.
+
+---
+
+## Prompt 3
+
+- **Timestamp (Local):** `2026-12-01T20:40:12+05:30`
+- **Timestamp (UTC):** `2026-12-01T15:10:12Z`
+- **Other Open Documents:**
+  - `d:\Experiments\git avalanche 2026 prompathon\3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+
+### Verbatim Prompt
+
+```text
+add instructions to tell every agent to always add the user prompts to this file along with context
+```
+
+### Context Retrieved With This Prompt
+
+1. **Customization & Rules Discovery:**
+   - Read `C:\Users\Salil\.gemini\antigravity\builtin\skills\agy-customizations\SKILL.md` and `C:\Users\Salil\.gemini\antigravity\builtin\skills\agy-customizations\docs\rules.md` to verify the standard always-active workspace rule format (`AGENTS.md` in the workspace root).
+   - Listed workspace files (`Prompts.md`, `research.md`, `SurplusSight ppt final_v3.pptx`) to confirm no existing rule file was present.
+
+---
+
+## Prompt 4
+
+- **Timestamp (Local):** `2026-12-01T20:41:27+05:30`
+- **Timestamp (UTC):** `2026-12-01T15:11:27Z`
+- **Open / Referenced Files:**
+  - Active Document: `d:\Experiments\git avalanche 2026 prompathon\AGENTS.md` (cursor line: 1)
+  - Other Open Documents: `d:\Experiments\git avalanche 2026 prompathon\3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+
+### Verbatim Prompt
+
+```text
+# Workspace Agent Instructions
+
+## Mandatory Prompt Logging (`Prompts.md`)
+
+Every agent operating in this workspace **must** log every user prompt to `Prompts.md` in the workspace root (`d:\Experiments\git avalanche 2026 prompathon\Prompts.md`) before finishing the turn.
+
+For each user prompt, append a new numbered section (`## Prompt N`) containing:
+1. **Timestamp (Local)** and **Timestamp (UTC)** from the turn metadata.
+2. **Open / Referenced Files** (active document, cursor line if provided, other open documents, and `@[...]` mentions).
+3. **Verbatim Prompt** in a fenced `text` code block.
+4. **Context Retrieved With This Prompt** — a concise bulleted summary of all files read, web searches run, commands/scripts executed, and key facts/sources retrieved to answer the prompt.
+
+Do not overwrite or delete previous prompt entries; always append in chronological order.
+```
+
+### Context Retrieved With This Prompt
+
+- Checked existence and contents of `d:\Experiments\git avalanche 2026 prompathon\Prompts.md` via Python (`run_command`), confirming Prompts `1`–`3` were already logged.
+- Appended `## Prompt 4` to `Prompts.md` in chronological order without modifying earlier entries.
+
+---
+
+## Prompt 5 *(Includes Pre-Workspace Claude Prompt #1)*
+
+- **Timestamp (Local):** `2026-12-01T20:44:03+05:30`
+- **Timestamp (UTC):** `2026-12-01T15:14:03Z`
+- **Open / Referenced Files:**
+  - Other Open Documents: `d:\Experiments\git avalanche 2026 prompathon\3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+
+### Verbatim Prompt
+
+```text
+we are building a project for a promptathon in git in the event avalanche. Find out who the judges are. 
+
+the rules for the first round are:
+
+Objective:
+The objective of Prompt-A-Thon is to challenge participants to explore the potential of Generative AI through effective prompt engineering, creative thinking, and real-world problem-solving. Participants will identify problems across different domains, develop innovative ideas, and transform those ideas into meaningful AI-powered solutions using appropriate prompting techniques.
+*Event Structure
+Round 1 - IDEA ARENA:
+01
+Each team must select a problem from the given domains.
+02
+Teams should present their problem statement and proposed AI-based solution.
+03
+Judges will evaluate the ideas based on creativity, originality, feasibility, and presentation.
+04
+Shortlisted teams will qualify for Round 2.
+
+our chosen domain: Environment and Sustainability
+
+our chosen problem and its partial research (not the formal problem statement): 
+
+"
+
+###### **MARKET RESEARCH:**
+
+###### **1.Market Need:**
+
+**Construction sites often end up with surplus bricks, steel, wood, tiles and glass due to over-purchasing and design changes. India generates an estimated 150 million tonnes of construction and demolition waste yearly (BMTPC), yet only about 1% is recycled (CSE, 2020). Meanwhile, small contractors and renovation buyers struggle to find affordable surplus materials nearby.**
+
+
+
+###### **2. Existing Solutions:**
+
+**Platforms such as MaalGodaam, ZiNterio Surplus and NxtBrick already connect surplus material sellers with buyers online. However, listings still depend on people manually noticing and reporting materials, which can lead to missed, delayed and inaccurate listings.**
+
+
+
+###### **3. Market Gap:**
+
+**Government data suggests up to 90% of C\&D waste can be reused or repurposed, yet only about 1% is recycled. There is an opportunity to identify reusable surplus materials directly at construction sites. Continuous CCTV monitoring with AI-assisted detection can spot these materials early, reducing dependence on manual discovery.**
+
+###### 
+
+###### **4. Our Market Opportunity:**
+
+**Re-Build Loop proposes combining CCTV monitoring, AI-based material detection and a surplus marketplace. The system flags potential reusable materials for site-manager verification, then lists confirmed stock for buyers, making surplus discovery faster and less manual.**
+
+
+
+###### **5.Target Customers:**
+
+* **Sellers: construction contractors, builders and site managers with surplus stock**
+* **Buyers: small contractors, renovation teams, homeowners and material resellers**
+* **Suppliers: material suppliers who can list or source leftover stock**
+
+###### 
+
+###### **6. Value Proposition:**
+
+* &#x20;**Sellers: recover resale value from unused materials**
+* &#x20;**Buyers: access affordable construction materials nearby**
+* &#x20;**Both: better material visibility and faster recovery**
+* &#x20;**Environment: encourage reuse and cut avoidable construction waste**
+
+
+
+**Sources: BMTPC and CSE (2020), Down To Earth, CPCB C\&D Waste Portal (cdwm.cpcb.gov.in), MaalGodaam (maalgodaam.com), ZiNterio Surplus (surplus.zinterio.in), NxtBrick (nxtbrick.com)**
+
+"
+
+use this as the base complete this checklist for the research goals:
+
+1. Who are the judges, their domain of expertise, past employers and roles
+2. Similar products, pricing, business model, differentiation factor in our product.
+3. Scalability, feasibility, tam-sam-som, break-even and revenue model of our product
+4. Roadmap with prototype, pilot, GTM, scale A, scale B, funding rounds 1 and 2 and ipo
+5. Ai usage, functionality, necessity and impact.
+6. Number of construction sites in Belagavi, approximate weight of waste produced, approximate percentage of resellable waste, sorting and inspection time needed per ton of waste, number of resellers, average money recovered from selling waste (in percentage of raw material cost) sorted by type (wood, sheet metal, etc).
+
+extend this checklist and use it to cover everything we need to win a round that just tests how good our chosen problem is and how deeply if affects the world. enhance the research and use some actually helpful values for tam-sam-som as we aren't going to count everything in the construction market. we will take tam as only the total cost of raw materials that construction in india purchases in one year minus however much is actually utilised. thats the tam. give all the juicy numbers like cagr and other numbers with very robust and verifiable sources. 
+
+return a md file titled whatever you think is a better name than "rebuild loop"
+
+log this prmpt as well. this was the very first prompt to claude before everything was brought to this workspace
+```
+
+### Context Retrieved With This Prompt
+
+- Read `d:\Experiments\git avalanche 2026 prompathon\Prompts.md` (lines 1–120) to verify existing prompt numbering (`Prompt 1`–`Prompt 4`) and formatting.
+- Appended this entry as `## Prompt 5` (noting it contains the pre-workspace Claude Prompt #1 that originally produced `research.md`, which is already in the workspace).
+
+
+---
+
+## Prompt 6
+
+- **Timestamp (Local):** 2026-12-01T20:49:31+05:30
+- **Timestamp (UTC):** 2026-12-01T15:19:31Z
+- **Open / Referenced Files:**
+  - `d:\Experiments\git avalanche 2026 prompathon\3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx` (other open document)
+
+### Verbatim Prompt
+
+```text
+flutterfire is already installed on this device. register it with oauth and get it ready with the same name. build a login page titled "index.html" and redirect it to "Home.html" which you will leave as an empty file. 
+
+configure everything and get email/password login + google login working for this product.
+
+build no ui beyond the login page. 
+
+host it on github pages.
+
+push everything to this repo: https://github.com/bopcello/SurplusSight
+
+also write a good readme inspired by the worlds best readmes which you will search on the internet. 
+```
+
+### Context Retrieved With This Prompt
+
+- Inspected workspace directory (`AGENTS.md`, `Prompts.md`, `research.md`, `SurplusSight ppt final_v3.pptx`) and verified installed CLIs (`flutterfire` 1.3.2, `firebase`, `gh`, `git`).
+- Read `d:\Experiments\git avalanche 2026 prompathon\research.md` (lines 1–350) for SurplusSight product framing, architecture, TAM/SAM/SOM, roadmap, DPDP Act 2023 privacy design, and C&D Waste Rules 2025.
+- Fetched `othneildrew/Best-README-Template` and `matiassingers/awesome-readme` from GitHub to model `README.md` after top open-source READMEs.
+- Created Firebase project `surplussight` (`SurplusSight`) and registered Firebase Web App `SurplusSight` (`1:164112669365:web:bedf384c1520de6acbbcfc`) via `firebase` CLI; attempted browser automation for Firebase Auth provider setup (blocked because Chrome remote debugging was not enabled) and Identity Toolkit REST API (requires Spark console initialization or Blaze billing).
+- Created `index.html` (Firebase Auth Email/Password + Google OAuth login/signup/password-reset portal redirecting to `Home.html`), empty `Home.html`, and `README.md`, then pushed the repository to `https://github.com/bopcello/SurplusSight`.
