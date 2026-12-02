@@ -291,20 +291,20 @@ function openSurveyModal(role) {
         <span class="field-label">Primary Project Type</span>
         <div class="chip-row" data-single-group="project_type">
           ${["Residential", "Commercial", "Industrial", "Highway & Infrastructure"]
-            .map(
-              (pt) =>
-                `<button type="button" class="chip ${selectedProject === pt ? "active" : ""}" data-chip-val="${escapeHtml(pt)}">${escapeHtml(pt)}</button>`
-            )
-            .join("")}
+        .map(
+          (pt) =>
+            `<button type="button" class="chip ${selectedProject === pt ? "active" : ""}" data-chip-val="${escapeHtml(pt)}">${escapeHtml(pt)}</button>`
+        )
+        .join("")}
         </div>
       </div>
       <div class="field-group">
         <span class="field-label">Materials Commonly Left Over</span>
         <div class="chip-row" data-multi-group="materials">
           ${MATERIAL_CATEGORIES.map(
-            (m) =>
-              `<button type="button" class="chip ${selectedMaterials.includes(m) ? "active" : ""}" data-chip-val="${escapeHtml(m)}">${escapeHtml(m)}</button>`
-          ).join("")}
+          (m) =>
+            `<button type="button" class="chip ${selectedMaterials.includes(m) ? "active" : ""}" data-chip-val="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+        ).join("")}
         </div>
       </div>
     `;
@@ -326,11 +326,11 @@ function openSurveyModal(role) {
         <span class="field-label">Commodities Purchased</span>
         <div class="chip-row" data-multi-group="commodities">
           ${["Steel", "Bricks", "Wood", "Tiles", "Cement", "Sand & Aggregates"]
-            .map(
-              (m) =>
-                `<button type="button" class="chip ${selectedCommodities.includes(m) ? "active" : ""}" data-chip-val="${escapeHtml(m)}">${escapeHtml(m)}</button>`
-            )
-            .join("")}
+        .map(
+          (m) =>
+            `<button type="button" class="chip ${selectedCommodities.includes(m) ? "active" : ""}" data-chip-val="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+        )
+        .join("")}
         </div>
       </div>
       <div class="field-group">
@@ -516,36 +516,25 @@ function renderDashboard() {
 }
 
 function renderContractorDashboard() {
-  const ongoingSites = state.sites.filter((s) => s.site_status === "Ongoing").length;
-  const surplusFlagged = state.inspections.filter((i) => i.classification === "Surplus Pile").length;
-  const suppliesSuppressed = state.inspections.filter((i) => i.classification === "Supplies Pile").length;
+  const myLots = state.listings.filter((l) => l.owner_uid === state.user.uid);
+  const myInspections = state.inspections.filter((i) => i.analyst_uid === state.user.uid);
+  const surplusFlagged = myInspections.filter((i) => i.classification === "Surplus Pile").length;
+  const suppliesSuppressed = myInspections.filter((i) => i.classification === "Supplies Pile").length;
 
   let totalValueInr = 0;
   let totalCo2 = 0;
-  for (const lot of state.listings) {
+  for (const lot of myLots) {
     totalValueInr += Number(lot.asking_price_inr) || 0;
     const est = estimateValueAndCo2(lot.material_type, lot.quantity);
     totalCo2 += est.co2Tonnes;
   }
 
-  const filteredSites = state.sites.filter((s) => {
-    const q = state.filters.siteSearch.toLowerCase();
-    const matchText =
-      !q ||
-      s.site_name.toLowerCase().includes(q) ||
-      s.location.toLowerCase().includes(q) ||
-      s.project_type.toLowerCase().includes(q) ||
-      s.site_id.toLowerCase().includes(q);
-    const matchStatus = state.filters.siteStatus === "All" || s.site_status === state.filters.siteStatus;
-    return matchText && matchStatus;
-  });
-
   els.tabContent.innerHTML = `
     <section class="kpi-grid" aria-label="Contractor Key Metrics">
       <div class="kpi-card">
-        <span class="kpi-label">Active Construction Sites</span>
-        <span class="kpi-value mono">${ongoingSites} / ${state.sites.length}</span>
-        <span class="kpi-sub">MoSPI PAIMANA Karnataka registry</span>
+        <span class="kpi-label">My Published Lots</span>
+        <span class="kpi-value mono">${myLots.length}</span>
+        <span class="kpi-sub">Active &amp; closed surplus listings</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Surplus Piles Flagged</span>
@@ -579,31 +568,32 @@ function renderContractorDashboard() {
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div class="field-group">
-              <label class="field-label" for="cap-site-select">Construction Site</label>
-              <select id="cap-site-select" class="select">
-                ${state.sites
-                  .map(
-                    (s) =>
-                      `<option value="${escapeHtml(s.site_id)}" ${state.capture.siteId === s.site_id ? "selected" : ""}>${escapeHtml(s.site_id)} — ${escapeHtml(s.site_name)}</option>`
-                  )
-                  .join("")}
-              </select>
+              <label class="field-label" for="cap-site-name">Your Construction Site Name</label>
+              <input id="cap-site-name" class="input" type="text" value="${escapeHtml(state.capture.siteName || state.profile?.survey_profile?.org_name || "")}" placeholder="Enter your site or project name" />
             </div>
+            <div class="field-group">
+              <label class="field-label" for="cap-site-location">Site Location / City</label>
+              <input id="cap-site-location" class="input" type="text" value="${escapeHtml(state.capture.siteLocation || state.profile?.survey_profile?.zone || "")}" placeholder="e.g. Udyambag, Belagavi" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
             <div class="field-group">
               <label class="field-label" for="cap-pile-id">Pile Identifier (for Tₙ₋₁ comparison)</label>
               <input id="cap-pile-id" class="input mono" type="text" value="${escapeHtml(state.capture.pileId)}" />
             </div>
+            <button type="button" id="btn-add-my-site" class="btn btn-sm">
+              <i data-lucide="map-pin"></i><span>Save My Site</span>
+            </button>
           </div>
 
           <div class="capture-stage" id="capture-stage">
-            ${
-              state.capture.imageDataUrl
-                ? `<img src="${state.capture.imageDataUrl}" alt="Processed site pile capture" />`
-                : `<div class="capture-placeholder">
+            ${state.capture.imageDataUrl
+      ? `<img src="${state.capture.imageDataUrl}" alt="Processed site pile capture" />`
+      : `<div class="capture-placeholder">
                     <i data-lucide="camera" style="width:28px;height:28px;color:var(--emerald);"></i>
                     <div>Start live camera or upload a site pile image</div>
                   </div>`
-            }
+    }
           </div>
 
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
@@ -629,60 +619,6 @@ function renderContractorDashboard() {
         <div style="display:flex;flex-direction:column;gap:12px;">
           ${renderVisionResultCard()}
         </div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">Karnataka Construction Sites Registry (${filteredSites.length})</h2>
-          <p class="panel-desc">Live project progress, expenditure, and location coordinates from MoSPI PAIMANA.</p>
-        </div>
-        <div class="filter-bar">
-          <input id="site-search-input" class="input" style="width:230px;" type="search" value="${escapeHtml(state.filters.siteSearch)}" placeholder="Search site, corridor, agency..." />
-          <select id="site-status-filter" class="select" style="width:150px;">
-            <option value="All" ${state.filters.siteStatus === "All" ? "selected" : ""}>All Statuses</option>
-            <option value="Ongoing" ${state.filters.siteStatus === "Ongoing" ? "selected" : ""}>Ongoing</option>
-            <option value="Completed" ${state.filters.siteStatus === "Completed" ? "selected" : ""}>Completed</option>
-            <option value="On Hold" ${state.filters.siteStatus === "On Hold" ? "selected" : ""}>On Hold</option>
-          </select>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Project / Site</th>
-              <th>Location</th>
-              <th>Type</th>
-              <th>Progress</th>
-              <th>Revised Cost</th>
-              <th>Target</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${filteredSites
-              .map(
-                (s) => `
-              <tr>
-                <td class="mono">${escapeHtml(s.site_id)}</td>
-                <td>
-                  <strong>${escapeHtml(s.site_name)}</strong>
-                  <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(s.implementing_agency || "—")}</div>
-                </td>
-                <td>${escapeHtml(s.location)}</td>
-                <td>${escapeHtml(s.project_type)}</td>
-                <td class="mono">${s.physical_progress_percent != null ? `${s.physical_progress_percent}%` : "—"}</td>
-                <td class="mono">${s.revised_cost_inr_crore != null ? `₹${s.revised_cost_inr_crore} Cr` : "—"}</td>
-                <td class="mono">${escapeHtml(s.target_completion_reported || "—")}</td>
-                <td><span class="badge ${s.site_status === "Ongoing" ? "badge-emerald" : "badge-slate"}">${escapeHtml(s.site_status)}</span></td>
-              </tr>`
-              )
-              .join("")}
-          </tbody>
-        </table>
       </div>
     </section>
   `;
@@ -746,8 +682,8 @@ function renderVisionResultCard() {
           </thead>
           <tbody>
             ${res.report.piles
-              .map(
-                (p) => `
+      .map(
+        (p) => `
               <tr>
                 <td><strong>${escapeHtml(p.pile_label)}</strong></td>
                 <td>${escapeHtml(p.material_category)}</td>
@@ -755,8 +691,8 @@ function renderVisionResultCard() {
                 <td>${escapeHtml(p.condition)}</td>
                 <td class="mono">${p.confidence_pct}%</td>
               </tr>`
-              )
-              .join("")}
+      )
+      .join("")}
           </tbody>
         </table>
       </div>
@@ -769,11 +705,19 @@ function renderVisionResultCard() {
 }
 
 function bindContractorDashboardEvents() {
-  document.getElementById("cap-site-select")?.addEventListener("change", (e) => {
-    state.capture.siteId = e.target.value;
-    state.capture.pileId = `PILE-${e.target.value}-A`;
-    const pileInput = document.getElementById("cap-pile-id");
-    if (pileInput) pileInput.value = state.capture.pileId;
+  document.getElementById("cap-site-name")?.addEventListener("input", (e) => {
+    state.capture.siteName = e.target.value;
+  });
+
+  document.getElementById("cap-site-location")?.addEventListener("input", (e) => {
+    state.capture.siteLocation = e.target.value;
+  });
+
+  document.getElementById("btn-add-my-site")?.addEventListener("click", () => {
+    openAddSiteDrawer({
+      site_name: state.capture.siteName || "",
+      location: state.capture.siteLocation || state.profile?.survey_profile?.zone || ""
+    });
   });
 
   document.getElementById("cap-pile-id")?.addEventListener("input", (e) => {
@@ -835,7 +779,14 @@ function bindContractorDashboardEvents() {
       showToast("Configure Hugging Face token in Settings first.", true);
       return;
     }
-    const site = state.sites.find((s) => s.site_id === state.capture.siteId) || state.sites[0];
+    const siteName =
+      (document.getElementById("cap-site-name")?.value || state.capture.siteName || state.profile?.survey_profile?.org_name || "Active Construction Site").trim();
+    const siteLocation =
+      (document.getElementById("cap-site-location")?.value || state.capture.siteLocation || state.profile?.survey_profile?.zone || "Karnataka").trim();
+    state.capture.siteName = siteName;
+    state.capture.siteLocation = siteLocation;
+    const siteId = `SITE-${state.user.uid.slice(0, 6).toUpperCase()}`;
+
     state.capture.analyzing = true;
     state.capture.error = null;
     renderDashboard();
@@ -844,7 +795,7 @@ function bindContractorDashboardEvents() {
     try {
       const report = await analyzePileWithVLM({
         dataUrl: state.capture.imageDataUrl,
-        siteName: site?.site_name || state.capture.siteId,
+        siteName,
         pileId: state.capture.pileId,
         modelId: state.selectedModel,
         hfToken: token
@@ -855,8 +806,9 @@ function bindContractorDashboardEvents() {
 
       const saved = await createDoc("pile_inspections", {
         pile_id: state.capture.pileId,
-        site_id: state.capture.siteId,
-        site_name: site?.site_name || state.capture.siteId,
+        site_id: siteId,
+        site_name: siteName,
+        location: siteLocation,
         captured_at: new Date().toISOString(),
         model_id: state.selectedModel,
         image_data_url: state.capture.imageDataUrl,
@@ -870,7 +822,7 @@ function bindContractorDashboardEvents() {
       });
 
       state.inspections.unshift(saved);
-      state.capture.lastResult = { report, comparison, inspectionId: saved.id };
+      state.capture.lastResult = { report, comparison, inspectionId: saved.id, siteName, siteLocation };
       showToast(`Inspection saved: ${comparison.temporalTrend} (${comparison.classification})`);
     } catch (err) {
       state.capture.error = err.message || "Vision AI analysis failed.";
@@ -886,10 +838,10 @@ function bindContractorDashboardEvents() {
     const res = state.capture.lastResult;
     if (!res || !res.report.piles.length) return;
     const primary = res.report.piles[0];
-    const site = state.sites.find((s) => s.site_id === state.capture.siteId) || state.sites[0];
     const est = estimateValueAndCo2(primary.material_category, primary.estimated_quantity);
     openAddListingDrawer({
-      site_id: site?.site_id || state.capture.siteId,
+      site_name: res.siteName || state.capture.siteName || "",
+      location: res.siteLocation || state.capture.siteLocation || "",
       material_type: primary.material_category,
       quantity: primary.estimated_quantity,
       unit: primary.unit,
@@ -900,21 +852,6 @@ function bindContractorDashboardEvents() {
       latest_inspection_id: res.inspectionId,
       temporal_trend: res.comparison.temporalTrend
     });
-  });
-
-  document.getElementById("site-search-input")?.addEventListener("input", (e) => {
-    state.filters.siteSearch = e.target.value;
-    renderDashboard();
-    const el = document.getElementById("site-search-input");
-    if (el) {
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
-    }
-  });
-
-  document.getElementById("site-status-filter")?.addEventListener("change", (e) => {
-    state.filters.siteStatus = e.target.value;
-    renderDashboard();
   });
 }
 
@@ -929,27 +866,15 @@ function renderResellerDashboard() {
   const activeOrders = state.orders.filter(
     (o) => o.buyer_uid === state.user.uid && o.status !== "Completed"
   );
+  const acquiredLots = state.orders.filter(
+    (o) => o.buyer_uid === state.user.uid && o.status === "Completed"
+  );
 
   const calc = state.marginCalc;
   const factor = MATERIAL_FACTORS[calc.material] || MATERIAL_FACTORS.Steel;
   const benchmarkTotal = Math.round((Number(calc.quantity) || 0) * factor.defaultBenchmarkInr);
   const estResaleValue = Math.round(benchmarkTotal * 0.85);
   const netMargin = estResaleValue - (Number(calc.askingPriceInr) || 0) - (Number(calc.pickupCostInr) || 0);
-
-  const filteredResellers = state.resellers.filter((r) => {
-    const q = state.filters.resellerSearch.toLowerCase();
-    const matchText =
-      !q ||
-      r.business_name.toLowerCase().includes(q) ||
-      r.location.toLowerCase().includes(q) ||
-      r.commodity.toLowerCase().includes(q);
-    const matchComm =
-      state.filters.resellerCommodity === "All" ||
-      r.commodity.toLowerCase().includes(state.filters.resellerCommodity.toLowerCase());
-    const minRating = Number(state.filters.resellerMinRating) || 0;
-    const matchRating = (Number(r.rating) || 0) >= minRating;
-    return matchText && matchComm && matchRating;
-  });
 
   els.tabContent.innerHTML = `
     <section class="kpi-grid">
@@ -964,14 +889,14 @@ function renderResellerDashboard() {
         <span class="kpi-sub">Requested, confirmed, or dispatched</span>
       </div>
       <div class="kpi-card">
+        <span class="kpi-label">Acquired Lots</span>
+        <span class="kpi-value mono" style="color:var(--emerald);">${acquiredLots.length}</span>
+        <span class="kpi-sub">Completed site pickups</span>
+      </div>
+      <div class="kpi-card">
         <span class="kpi-label">TMT Steel Benchmark</span>
         <span class="kpi-value mono">₹68.50 / kg</span>
         <span class="kpi-sub">Range ₹57–₹80 / kg (Oct-26)</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Verified Reseller Network</span>
-        <span class="kpi-value mono" style="color:var(--emerald);">${state.resellers.length}</span>
-        <span class="kpi-sub">Across Belagavi, Hubballi, Mysuru &amp; Tumakuru</span>
       </div>
     </section>
 
@@ -1038,83 +963,19 @@ function renderResellerDashboard() {
             </thead>
             <tbody>
               ${state.benchmarks
-                .map(
-                  (b) => `
+      .map(
+        (b) => `
                 <tr>
                   <td><strong>${escapeHtml(b.material)}</strong></td>
                   <td class="mono">${escapeHtml(b.published_price_range)}</td>
                   <td class="mono">${escapeHtml(b.arithmetic_midpoint)}</td>
                   <td class="mono">${escapeHtml(b.price_as_of)}</td>
                 </tr>`
-                )
-                .join("")}
+      )
+      .join("")}
             </tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">Regional Reseller &amp; Yard Directory (${filteredResellers.length})</h2>
-          <p class="panel-desc">Verified Google Business Profile listings across Karnataka industrial zones.</p>
-        </div>
-        <div class="filter-bar">
-          <input id="reseller-search-input" class="input" style="width:220px;" type="search" value="${escapeHtml(state.filters.resellerSearch)}" placeholder="Search business, city, material..." />
-          <select id="reseller-comm-filter" class="select" style="width:150px;">
-            <option value="All">All Commodities</option>
-            ${["Steel", "Cement", "Scrap", "Timber", "Tiles", "Hardware"]
-              .map(
-                (c) =>
-                  `<option value="${c}" ${state.filters.resellerCommodity === c ? "selected" : ""}>${c}</option>`
-              )
-              .join("")}
-          </select>
-          <select id="reseller-rating-filter" class="select" style="width:140px;">
-            <option value="0" ${state.filters.resellerMinRating === "0" ? "selected" : ""}>Any Rating</option>
-            <option value="4.5" ${state.filters.resellerMinRating === "4.5" ? "selected" : ""}>4.5★ &amp; above</option>
-            <option value="4.8" ${state.filters.resellerMinRating === "4.8" ? "selected" : ""}>4.8★ &amp; above</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Business</th>
-              <th>Location</th>
-              <th>Commodities</th>
-              <th>Benchmark Range</th>
-              <th>Rating</th>
-              <th>Contact</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${filteredResellers
-              .map(
-                (r) => `
-              <tr>
-                <td class="mono">${escapeHtml(r.reseller_id)}</td>
-                <td>
-                  <strong>${escapeHtml(r.business_name)}</strong>
-                  <div style="font-size:11px;color:var(--text-secondary);">${escapeHtml(r.verification_source)}</div>
-                </td>
-                <td>${escapeHtml(r.location)}</td>
-                <td>${escapeHtml(r.commodity)}</td>
-                <td class="mono" style="font-size:12px;">${escapeHtml(r.regional_benchmark_price_range || "—")}</td>
-                <td class="mono">${r.rating != null ? `${r.rating} ★ (${r.review_count || 0})` : "—"}</td>
-                <td>
-                  <div class="mono" style="font-size:12px;">${escapeHtml(r.phone || "—")}</div>
-                  ${r.source_url ? `<a href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;">Maps Listing</a>` : ""}
-                </td>
-              </tr>`
-              )
-              .join("")}
-          </tbody>
-        </table>
       </div>
     </section>
   `;
@@ -1128,26 +989,6 @@ function renderResellerDashboard() {
       renderResellerDashboard();
       document.getElementById(id)?.focus();
     });
-  });
-
-  document.getElementById("reseller-search-input")?.addEventListener("input", (e) => {
-    state.filters.resellerSearch = e.target.value;
-    renderResellerDashboard();
-    const el = document.getElementById("reseller-search-input");
-    if (el) {
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
-    }
-  });
-
-  document.getElementById("reseller-comm-filter")?.addEventListener("change", (e) => {
-    state.filters.resellerCommodity = e.target.value;
-    renderResellerDashboard();
-  });
-
-  document.getElementById("reseller-rating-filter")?.addEventListener("change", (e) => {
-    state.filters.resellerMinRating = e.target.value;
-    renderResellerDashboard();
   });
 }
 
@@ -1199,8 +1040,8 @@ function renderContractorListingsTab() {
       body.innerHTML = `
         <div class="cards-grid">
           ${myLots
-            .map(
-              (lot) => `
+          .map(
+            (lot) => `
             <article class="lot-card">
               <div style="display:flex;justify-content:space-between;gap:8px;">
                 <span class="badge badge-emerald">${escapeHtml(lot.material_type)}</span>
@@ -1216,8 +1057,8 @@ function renderContractorListingsTab() {
                 <button type="button" class="btn btn-sm" data-lot-status="Sold" data-lot-id="${escapeHtml(lot.id)}">Mark Sold</button>
               </div>
             </article>`
-            )
-            .join("")}
+          )
+          .join("")}
         </div>
       `;
       body.querySelectorAll("[data-lot-status]").forEach((b) => {
@@ -1252,8 +1093,8 @@ function renderContractorListingsTab() {
             </thead>
             <tbody>
               ${myInspections
-                .map(
-                  (ins) => `
+          .map(
+            (ins) => `
                 <tr>
                   <td class="mono">${escapeHtml(ins.pile_id)}</td>
                   <td>${escapeHtml(ins.site_name)}</td>
@@ -1263,8 +1104,8 @@ function renderContractorListingsTab() {
                   <td>${escapeHtml(ins.temporal_trend)}</td>
                   <td><span class="badge ${ins.classification === "Surplus Pile" ? "badge-amber" : "badge-cyan"}">${escapeHtml(ins.classification)}</span></td>
                 </tr>`
-                )
-                .join("")}
+          )
+          .join("")}
             </tbody>
           </table>
         </div>
@@ -1289,8 +1130,8 @@ function renderContractorListingsTab() {
             </thead>
             <tbody>
               ${incomingOrders
-                .map(
-                  (ord) => `
+          .map(
+            (ord) => `
                 <tr>
                   <td><strong>${escapeHtml(ord.material_type)}</strong></td>
                   <td class="mono">${escapeHtml(ord.quantity_requested)}</td>
@@ -1303,8 +1144,8 @@ function renderContractorListingsTab() {
                     <button type="button" class="btn btn-sm" data-ord-status="Completed" data-ord-id="${escapeHtml(ord.id)}">Complete</button>
                   </td>
                 </tr>`
-                )
-                .join("")}
+          )
+          .join("")}
             </tbody>
           </table>
         </div>
@@ -1364,8 +1205,8 @@ function renderResellerOrdersTab() {
         </thead>
         <tbody>
           ${rows
-            .map(
-              (o) => `
+      .map(
+        (o) => `
             <tr>
               <td><strong>${escapeHtml(o.material_type)}</strong></td>
               <td class="mono">${escapeHtml(o.site_id)}</td>
@@ -1373,8 +1214,8 @@ function renderResellerOrdersTab() {
               <td class="mono">${formatInr(o.offer_price_inr)}</td>
               <td><span class="badge ${o.status === "Completed" ? "badge-emerald" : "badge-amber"}">${escapeHtml(o.status)}</span></td>
             </tr>`
-            )
-            .join("")}
+      )
+      .join("")}
         </tbody>
       </table>
     </div>
@@ -1386,6 +1227,7 @@ function renderResellerOrdersTab() {
 // ============================================================
 function renderMarketplace() {
   const f = state.filters;
+  const isContractor = state.activeRole === "contractor";
   let items = state.listings.filter((l) => {
     const q = f.marketSearch.toLowerCase();
     const matchText =
@@ -1408,18 +1250,47 @@ function renderMarketplace() {
 
   const defaultLang = state.profile?.language || "en";
 
+  const filteredResellers = state.resellers.filter((r) => {
+    const q = f.resellerSearch.toLowerCase();
+    const matchText =
+      !q ||
+      String(r.business_name || "").toLowerCase().includes(q) ||
+      String(r.location || "").toLowerCase().includes(q) ||
+      String(r.commodity || "").toLowerCase().includes(q);
+    const matchComm =
+      f.resellerCommodity === "All" ||
+      String(r.commodity || "").toLowerCase().includes(f.resellerCommodity.toLowerCase());
+    const minRating = Number(f.resellerMinRating) || 0;
+    const matchRating = (Number(r.rating) || 0) >= minRating || r.rating == null;
+    return matchText && matchComm && matchRating;
+  });
+
+  const filteredSites = state.sites.filter((s) => {
+    const q = f.siteSearch.toLowerCase();
+    const matchText =
+      !q ||
+      String(s.site_name || "").toLowerCase().includes(q) ||
+      String(s.location || "").toLowerCase().includes(q) ||
+      String(s.project_type || "").toLowerCase().includes(q) ||
+      String(s.site_id || "").toLowerCase().includes(q);
+    const matchStatus = f.siteStatus === "All" || s.site_status === f.siteStatus;
+    return matchText && matchStatus;
+  });
+
   els.tabContent.innerHTML = `
     <section class="panel">
       <div class="panel-head">
         <div>
           <h2 class="panel-title">Surplus Construction Material Marketplace (${items.length})</h2>
-          <p class="panel-desc">Verified site surplus lots with multilingual EN / HI / KN descriptions and regional reseller matching.</p>
+          <p class="panel-desc">Public surplus lots with multilingual EN / HI / KN descriptions and direct buyer-seller matching.</p>
         </div>
-        ${
-          state.activeRole === "contractor"
-            ? `<button type="button" id="mkt-add-lot-btn" class="btn btn-primary btn-sm"><i data-lucide="plus"></i><span>Add Surplus Lot</span></button>`
-            : ""
-        }
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${isContractor
+      ? `<button type="button" id="mkt-add-site-btn" class="btn btn-sm"><i data-lucide="map-pin"></i><span>Add My Site</span></button>
+         <button type="button" id="mkt-add-lot-btn" class="btn btn-primary btn-sm"><i data-lucide="plus"></i><span>Add Surplus Lot</span></button>`
+      : `<button type="button" id="mkt-add-store-btn" class="btn btn-primary btn-sm"><i data-lucide="store"></i><span>Add My Store</span></button>`
+    }
+        </div>
       </div>
 
       <div class="filter-bar">
@@ -1438,23 +1309,22 @@ function renderMarketplace() {
 
       <div class="chip-row">
         ${["All", ...MATERIAL_CATEGORIES]
-          .map(
-            (m) =>
-              `<button type="button" class="chip ${f.marketMaterial === m ? "active" : ""}" data-mkt-mat="${escapeHtml(m)}">${escapeHtml(m)}</button>`
-          )
-          .join("")}
+      .map(
+        (m) =>
+          `<button type="button" class="chip ${f.marketMaterial === m ? "active" : ""}" data-mkt-mat="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+      )
+      .join("")}
       </div>
     </section>
 
-    ${
-      items.length === 0
-        ? `<div class="empty-state">No surplus lots match the active filters. ${state.activeRole === "contractor" ? "Publish a lot from Vision AI or click Add Surplus Lot." : "Try clearing material filters."}</div>`
-        : `<section class="cards-grid">
+    ${items.length === 0
+      ? `<div class="empty-state">No public surplus lots published yet. ${isContractor ? "Publish a lot from Vision AI or click <strong>Add Surplus Lot</strong>." : "Check active construction sites below to source upcoming surplus."}</div>`
+      : `<section class="cards-grid">
             ${items
-              .map((lot) => {
-                const lang = state.cardLanguages[lot.id] || defaultLang;
-                const copy = lot.multilingual?.[lang] || lot.multilingual?.en || `${lot.material_type} available at ${lot.site_name}`;
-                return `
+        .map((lot) => {
+          const lang = state.cardLanguages[lot.id] || defaultLang;
+          const copy = lot.multilingual?.[lang] || lot.multilingual?.en || `${lot.material_type} available at ${lot.site_name}`;
+          return `
                   <article class="lot-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                       <span class="badge badge-emerald">${escapeHtml(lot.material_type)}</span>
@@ -1472,25 +1342,141 @@ function renderMarketplace() {
                       </div>
                       <div class="subtab-bar">
                         ${["en", "hi", "kn"]
-                          .map(
-                            (lCode) =>
-                              `<button type="button" class="subtab-btn ${lang === lCode ? "active" : ""}" data-card-lang="${lCode}" data-lot-id="${escapeHtml(lot.id)}">${lCode.toUpperCase()}</button>`
-                          )
-                          .join("")}
+              .map(
+                (lCode) =>
+                  `<button type="button" class="subtab-btn ${lang === lCode ? "active" : ""}" data-card-lang="${lCode}" data-lot-id="${escapeHtml(lot.id)}">${lCode.toUpperCase()}</button>`
+              )
+              .join("")}
                       </div>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" data-open-lot="${escapeHtml(lot.id)}">
-                      ${state.activeRole === "reseller" ? "Place Offer / Request Pickup" : "View Lot &amp; Matched Resellers"}
+                      ${!isContractor ? "Place Offer / Request Pickup" : "View Lot &amp; Matched Resellers"}
                     </button>
                   </article>
                 `;
-              })
-              .join("")}
+        })
+        .join("")}
           </section>`
+    }
+
+    ${isContractor
+      ? `<section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Verified Resellers &amp; Material Yards (${filteredResellers.length})</h2>
+              <p class="panel-desc">Regional buyers and material yards ready to source surplus stock.</p>
+            </div>
+            <div class="filter-bar">
+              <input id="reseller-search-input" class="input" style="width:220px;" type="search" value="${escapeHtml(f.resellerSearch)}" placeholder="Search business, city, material..." />
+              <select id="reseller-comm-filter" class="select" style="width:150px;">
+                <option value="All">All Commodities</option>
+                ${["Steel", "Cement", "Scrap", "Timber", "Tiles", "Hardware"]
+          .map((c) => `<option value="${c}" ${f.resellerCommodity === c ? "selected" : ""}>${c}</option>`)
+          .join("")}
+              </select>
+              <select id="reseller-rating-filter" class="select" style="width:140px;">
+                <option value="0" ${f.resellerMinRating === "0" ? "selected" : ""}>Any Rating</option>
+                <option value="4.5" ${f.resellerMinRating === "4.5" ? "selected" : ""}>4.5★ &amp; above</option>
+                <option value="4.8" ${f.resellerMinRating === "4.8" ? "selected" : ""}>4.8★ &amp; above</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Business</th>
+                  <th>Location</th>
+                  <th>Commodities</th>
+                  <th>Benchmark Range</th>
+                  <th>Rating</th>
+                  <th>Contact</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredResellers
+          .map(
+            (r) => `
+                  <tr>
+                    <td class="mono">${escapeHtml(r.reseller_id)}</td>
+                    <td>
+                      <strong>${escapeHtml(r.business_name)}</strong>
+                      <div style="font-size:11px;color:var(--text-secondary);">${escapeHtml(r.verification_source || "Registered Yard")}</div>
+                    </td>
+                    <td>${escapeHtml(r.location)}</td>
+                    <td>${escapeHtml(r.commodity)}</td>
+                    <td class="mono" style="font-size:12px;">${escapeHtml(r.regional_benchmark_price_range || "—")}</td>
+                    <td class="mono">${r.rating != null ? `${r.rating} ★ (${r.review_count || 0})` : "New Store"}</td>
+                    <td>
+                      <div class="mono" style="font-size:12px;">${escapeHtml(r.phone || "—")}</div>
+                      ${r.source_url ? `<a href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;">Maps Listing</a>` : ""}
+                    </td>
+                  </tr>`
+          )
+          .join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>`
+      : `<section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Active Construction Sites (${filteredSites.length})</h2>
+              <p class="panel-desc">Karnataka infrastructure &amp; contractor sites generating reusable material surplus.</p>
+            </div>
+            <div class="filter-bar">
+              <input id="site-search-input" class="input" style="width:230px;" type="search" value="${escapeHtml(f.siteSearch)}" placeholder="Search site, corridor, agency..." />
+              <select id="site-status-filter" class="select" style="width:150px;">
+                <option value="All" ${f.siteStatus === "All" ? "selected" : ""}>All Statuses</option>
+                <option value="Ongoing" ${f.siteStatus === "Ongoing" ? "selected" : ""}>Ongoing</option>
+                <option value="Completed" ${f.siteStatus === "Completed" ? "selected" : ""}>Completed</option>
+                <option value="On Hold" ${f.siteStatus === "On Hold" ? "selected" : ""}>On Hold</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Project / Site</th>
+                  <th>Location</th>
+                  <th>Type</th>
+                  <th>Progress</th>
+                  <th>Revised Cost</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredSites
+          .map(
+            (s) => `
+                  <tr>
+                    <td class="mono">${escapeHtml(s.site_id)}</td>
+                    <td>
+                      <strong>${escapeHtml(s.site_name)}</strong>
+                      <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(s.implementing_agency || "Contractor Site")}</div>
+                    </td>
+                    <td>${escapeHtml(s.location)}</td>
+                    <td>${escapeHtml(s.project_type)}</td>
+                    <td class="mono">${s.physical_progress_percent != null ? `${s.physical_progress_percent}%` : "—"}</td>
+                    <td class="mono">${s.revised_cost_inr_crore != null ? `₹${s.revised_cost_inr_crore} Cr` : "—"}</td>
+                    <td><span class="badge ${s.site_status === "Ongoing" ? "badge-emerald" : "badge-slate"}">${escapeHtml(s.site_status)}</span></td>
+                  </tr>`
+          )
+          .join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>`
     }
   `;
 
   document.getElementById("mkt-add-lot-btn")?.addEventListener("click", () => openAddListingDrawer());
+  document.getElementById("mkt-add-site-btn")?.addEventListener("click", () => openAddSiteDrawer());
+  document.getElementById("mkt-add-store-btn")?.addEventListener("click", () => openAddStoreDrawer());
+
   document.getElementById("mkt-search")?.addEventListener("input", (e) => {
     state.filters.marketSearch = e.target.value;
     renderMarketplace();
@@ -1526,10 +1512,43 @@ function renderMarketplace() {
       if (lot) openLotDetailDrawer(lot);
     });
   });
+
+  document.getElementById("reseller-search-input")?.addEventListener("input", (e) => {
+    state.filters.resellerSearch = e.target.value;
+    renderMarketplace();
+    const el = document.getElementById("reseller-search-input");
+    if (el) {
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+  });
+  document.getElementById("reseller-comm-filter")?.addEventListener("change", (e) => {
+    state.filters.resellerCommodity = e.target.value;
+    renderMarketplace();
+  });
+  document.getElementById("reseller-rating-filter")?.addEventListener("change", (e) => {
+    state.filters.resellerMinRating = e.target.value;
+    renderMarketplace();
+  });
+
+  document.getElementById("site-search-input")?.addEventListener("input", (e) => {
+    state.filters.siteSearch = e.target.value;
+    renderMarketplace();
+    const el = document.getElementById("site-search-input");
+    if (el) {
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+  });
+  document.getElementById("site-status-filter")?.addEventListener("change", (e) => {
+    state.filters.siteStatus = e.target.value;
+    renderMarketplace();
+  });
 }
 
 function openAddListingDrawer(prefill = {}) {
-  const siteId = prefill.site_id || state.sites[0]?.site_id || "S001";
+  const defaultSiteName = prefill.site_name || state.capture.siteName || state.profile?.survey_profile?.org_name || "";
+  const defaultLocation = prefill.location || state.capture.siteLocation || state.profile?.survey_profile?.zone || "";
   const material = prefill.material_type || "Steel";
   const factor = MATERIAL_FACTORS[material] || MATERIAL_FACTORS.Steel;
   const qty = prefill.quantity || 250;
@@ -1541,15 +1560,12 @@ function openAddListingDrawer(prefill = {}) {
     `
       <form id="add-lot-form" style="display:flex;flex-direction:column;gap:12px;">
         <div class="field-group">
-          <label class="field-label" for="lot-site">Construction Site</label>
-          <select id="lot-site" class="select">
-            ${state.sites
-              .map(
-                (s) =>
-                  `<option value="${escapeHtml(s.site_id)}" ${s.site_id === siteId ? "selected" : ""}>${escapeHtml(s.site_id)} — ${escapeHtml(s.site_name)}</option>`
-              )
-              .join("")}
-          </select>
+          <label class="field-label" for="lot-site-name">Your Construction Site Name</label>
+          <input id="lot-site-name" class="input" type="text" required value="${escapeHtml(defaultSiteName)}" placeholder="Enter your site name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lot-site-location">Site Location / City</label>
+          <input id="lot-site-location" class="input" type="text" required value="${escapeHtml(defaultLocation)}" placeholder="e.g. Udyambag, Belagavi" />
         </div>
         <div class="field-group">
           <label class="field-label" for="lot-material">Material Category</label>
@@ -1584,15 +1600,16 @@ function openAddListingDrawer(prefill = {}) {
             <input id="lot-asking" class="input mono" type="number" min="0" required value="${asking}" />
           </div>
         </div>
-        <button type="submit" class="btn btn-primary">Publish to Marketplace</button>
+        <button type="submit" class="btn btn-primary">Publish Public Lot</button>
       </form>
     `
   );
 
   document.getElementById("add-lot-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const chosenSiteId = document.getElementById("lot-site").value;
-    const site = state.sites.find((s) => s.site_id === chosenSiteId) || state.sites[0];
+    const siteName = document.getElementById("lot-site-name").value.trim();
+    const siteLocation = document.getElementById("lot-site-location").value.trim();
+    const siteId = `SITE-${Date.now().toString(36).toUpperCase()}`;
     const mat = document.getElementById("lot-material").value;
     const lotQty = Number(document.getElementById("lot-qty").value) || 1;
     const unit = document.getElementById("lot-unit").value.trim() || "units";
@@ -1605,16 +1622,17 @@ function openAddListingDrawer(prefill = {}) {
       quantity: lotQty,
       unit,
       condition: cond,
-      site_name: site?.site_name || chosenSiteId,
-      location: site?.location || "Karnataka",
+      site_name: siteName,
+      location: siteLocation,
       asking_price_inr: askInr
     });
 
     const created = await createDoc("surplus_listings", {
       owner_uid: state.user.uid,
-      site_id: chosenSiteId,
-      site_name: site?.site_name || chosenSiteId,
-      location: site?.location || "Karnataka",
+      is_public: true,
+      site_id: siteId,
+      site_name: siteName,
+      location: siteLocation,
       material_type: mat,
       quantity: lotQty,
       unit,
@@ -1630,7 +1648,129 @@ function openAddListingDrawer(prefill = {}) {
     state.listings.unshift(created);
     closeDrawer();
     renderApp();
-    showToast("Published surplus lot to Marketplace.");
+    showToast("Published public surplus lot to Marketplace.");
+  });
+}
+
+function openAddSiteDrawer(prefill = {}) {
+  openDrawer(
+    "Add Your Construction Site",
+    `
+      <form id="add-site-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field-group">
+          <label class="field-label" for="new-site-name">Site / Project Name</label>
+          <input id="new-site-name" class="input" type="text" required value="${escapeHtml(prefill.site_name || "")}" placeholder="e.g. Hindwadi Commercial Complex" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-site-location">Location / City</label>
+          <input id="new-site-location" class="input" type="text" required value="${escapeHtml(prefill.location || state.profile?.survey_profile?.zone || "")}" placeholder="e.g. Belagavi, Karnataka" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-site-type">Project Type</label>
+          <select id="new-site-type" class="select">
+            <option value="Commercial">Commercial</option>
+            <option value="Residential">Residential</option>
+            <option value="Industrial">Industrial</option>
+            <option value="Highway & Infrastructure">Highway &amp; Infrastructure</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field-group">
+            <label class="field-label" for="new-site-supervisor">Site Supervisor</label>
+            <input id="new-site-supervisor" class="input" type="text" value="${escapeHtml(state.user.displayName || "")}" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="new-site-contact">Contact Phone</label>
+            <input id="new-site-contact" class="input mono" type="text" placeholder="+91 ..." />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Site to Public Registry</button>
+      </form>
+    `
+  );
+
+  document.getElementById("add-site-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const siteId = `SITE-${Date.now().toString(36).toUpperCase()}`;
+    const newSite = {
+      site_id: siteId,
+      owner_uid: state.user.uid,
+      site_name: document.getElementById("new-site-name").value.trim(),
+      location: document.getElementById("new-site-location").value.trim(),
+      project_type: document.getElementById("new-site-type").value,
+      site_status: "Ongoing",
+      supervisor: document.getElementById("new-site-supervisor").value.trim(),
+      contact: document.getElementById("new-site-contact").value.trim(),
+      implementing_agency: state.profile?.survey_profile?.org_name || "Private Contractor",
+      physical_progress_percent: null,
+      revised_cost_inr_crore: null
+    };
+    await batchSetDocs("construction_sites", [newSite], "site_id");
+    state.sites.unshift(newSite);
+    state.capture.siteName = newSite.site_name;
+    state.capture.siteLocation = newSite.location;
+    closeDrawer();
+    renderApp();
+    showToast("Construction site saved to public registry.");
+  });
+}
+
+function openAddStoreDrawer() {
+  const existing = state.profile?.survey_profile || {};
+  openDrawer(
+    "Add Your Reseller Store",
+    `
+      <form id="add-store-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field-group">
+          <label class="field-label" for="new-store-name">Store / Yard Name</label>
+          <input id="new-store-name" class="input" type="text" required value="${escapeHtml(existing.org_name || "")}" placeholder="e.g. Udyambag Steel & Salvage" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-store-location">Store Location / Address</label>
+          <input id="new-store-location" class="input" type="text" required value="${escapeHtml(existing.zone || "")}" placeholder="e.g. Udyambag, Belagavi, Karnataka" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-store-commodity">Commodities Purchased / Sold</label>
+          <input id="new-store-commodity" class="input" type="text" required value="${escapeHtml((existing.commodities || ["Steel", "Cement"]).join(", "))}" placeholder="Steel, Cement, Tiles, Bricks" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-store-phone">Business Phone</label>
+          <input id="new-store-phone" class="input mono" type="text" required placeholder="+91 98..." />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-store-condition">Condition Accepted</label>
+          <select id="new-store-condition" class="select">
+            <option value="New & Used">New &amp; Used</option>
+            <option value="New Only">New Only</option>
+            <option value="Used / Salvage">Used / Salvage</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Store to Public Directory</button>
+      </form>
+    `
+  );
+
+  document.getElementById("add-store-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const resellerId = `STORE-${Date.now().toString(36).toUpperCase()}`;
+    const newStore = {
+      reseller_id: resellerId,
+      owner_uid: state.user.uid,
+      business_name: document.getElementById("new-store-name").value.trim(),
+      location: document.getElementById("new-store-location").value.trim(),
+      commodity: document.getElementById("new-store-commodity").value.trim(),
+      phone: document.getElementById("new-store-phone").value.trim(),
+      condition_accepted: document.getElementById("new-store-condition").value,
+      verification_source: "Registered SurplusSight Store",
+      rating: null,
+      review_count: 0,
+      regional_benchmark_price_range: ""
+    };
+    await batchSetDocs("resellers", [newStore], "reseller_id");
+    state.resellers.unshift(newStore);
+    closeDrawer();
+    renderApp();
+    showToast("Store added to public reseller directory.");
   });
 }
 
@@ -1650,9 +1790,8 @@ function openLotDetailDrawer(lot) {
         <div class="mono" style="margin-top:8px;font-size:18px;font-weight:700;color:var(--emerald);">${formatInr(lot.asking_price_inr)}</div>
       </div>
 
-      ${
-        isReseller
-          ? `<form id="place-order-form" style="display:flex;flex-direction:column;gap:12px;">
+      ${isReseller
+      ? `<form id="place-order-form" style="display:flex;flex-direction:column;gap:12px;">
               <div class="field-group">
                 <label class="field-label" for="ord-qty">Quantity Requested (${escapeHtml(lot.unit)})</label>
                 <input id="ord-qty" class="input mono" type="number" min="1" max="${lot.quantity}" value="${lot.quantity}" required />
@@ -1667,15 +1806,15 @@ function openLotDetailDrawer(lot) {
               </label>
               <button type="submit" class="btn btn-primary">Place Offer</button>
             </form>`
-          : ""
-      }
+      : ""
+    }
 
       <div>
         <h3 style="margin:0 0 8px;font-family:var(--font-display);font-size:14px;">Matched Regional Resellers (${matchedResellers.length})</h3>
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${matchedResellers
-            .map(
-              (r) => `
+      .map(
+        (r) => `
             <div style="padding:10px;border:1px solid var(--border-steel);border-radius:var(--radius-sm);background:var(--bg-elevated);">
               <div style="display:flex;justify-content:space-between;gap:8px;">
                 <strong>${escapeHtml(r.business_name)}</strong>
@@ -1684,8 +1823,8 @@ function openLotDetailDrawer(lot) {
               <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(r.location)}</div>
               <div class="mono" style="font-size:12px;margin-top:4px;">${escapeHtml(r.phone || "")}</div>
             </div>`
-            )
-            .join("")}
+      )
+      .join("")}
         </div>
       </div>
     `
@@ -1777,8 +1916,8 @@ function renderSettings() {
           <label class="field-label" for="set-vision-model">Vision Language Model</label>
           <select id="set-vision-model" class="select">
             ${SUPPORTED_VISION_MODELS.map(
-              (m) => `<option value="${escapeHtml(m.id)}" ${state.selectedModel === m.id ? "selected" : ""}>${escapeHtml(m.label)}</option>`
-            ).join("")}
+    (m) => `<option value="${escapeHtml(m.id)}" ${state.selectedModel === m.id ? "selected" : ""}>${escapeHtml(m.label)}</option>`
+  ).join("")}
           </select>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg-elevated);border:1px solid var(--border-steel);border-radius:var(--radius-sm);">

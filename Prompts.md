@@ -489,3 +489,38 @@ remove the dashboard under each tab. are you sure this is the ui you built?
 - Inspected `git log -n 4 --oneline`, `git show --stat HEAD`, `git show --stat f230a27`, and `git show --stat 0d48f1f`.
 - Discovered that remote commit `02faade` (merged at `0d48f1f`) had replaced `Home.html` with a different standalone file, and commit `7073234` had subsequently overwritten `Home.html` with the 1-line placeholder `<!--Build the whole UI here and add as many pages as you like. -->`.
 - Restored the modular 4-tab `Home.html` from `f230a27` (`git checkout f230a27 -- Home.html`), verified DOM IDs and copy rules via `verify_app.js`, and pushed the fix to `origin/main`.
+
+
+---
+
+## Prompt 15
+
+- **Timestamp (Local):** `2026-12-02T11:10:22+05:30` *(combined with follow-up at `2026-12-02T11:15:20+05:30`)*
+- **Timestamp (UTC):** `2026-12-02T05:40:22Z`
+- **Open / Referenced Files:**
+  - Active Document: `d:\Experiments\git avalanche 2026 prompathon\Home.html` (cursor line 174)
+  - Other Open Documents: `js/app.js`, `README.md`, `css/app.css`, `3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+
+### Verbatim Prompt
+
+```text
+if i'm a contractor, i should see all the resellers in "marketplace", and vice versa. 
+
+remove the dashboard under each tab. it should should zero because i technically have zero listings. 
+```
+```text
+continue. 
+
+also, we want a contractor to add his own construction site, not choose from a dropdown of the ones in db.
+
+similarly for reseller as well. we want them to be able to add their own store. when any lot is published to the marketplace, it should be stored in the db as a public doc. 
+```
+
+### Context Retrieved With This Prompt
+
+- Updated [`firestore.rules`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/firestore.rules) to allow public read (`allow read: if true`) on `surplus_listings`, `construction_sites`, `resellers`, and `material_benchmarks`, and deployed to `surplussight`.
+- Updated [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js):
+  - Removed directory tables from both Contractor and Reseller Dashboards and scoped Dashboard KPIs to the user's own listings, inspections, and orders (displaying `0` when the user has zero listings).
+  - Updated `renderMarketplace()` so Contractors see all verified Resellers (`R001`–`R050` + custom stores) and Resellers see all Construction Sites (`S001`–`S020` + custom sites).
+  - Replaced the DB site dropdown with custom site name/location inputs in Vision AI capture and `openAddListingDrawer()`, added `openAddSiteDrawer()` for contractors and `openAddStoreDrawer()` for resellers, and marked published `surplus_listings` documents with `is_public: true`.
+- Verified `node --check js/app.js` and `verify_app.js`, then committed and pushed to `origin/main`.
