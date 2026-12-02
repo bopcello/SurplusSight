@@ -1886,8 +1886,8 @@ function renderSettings() {
       </div>
     </section>
 
-    <section class="two-col">
-      <form id="settings-profile-form" class="panel">
+    <section class="panel" style="max-width:680px;">
+      <form id="settings-profile-form" style="display:flex;flex-direction:column;gap:16px;">
         <div>
           <h2 class="panel-title">Profile &amp; Operating Details</h2>
           <p class="panel-desc">Update your firm/yard identity, operating zone, and default listing language.</p>
@@ -1910,41 +1910,12 @@ function renderSettings() {
             <option value="kn" ${lang === "kn" ? "selected" : ""}>Kannada (KN)</option>
           </select>
         </div>
-        <div style="display:flex;gap:10px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button type="submit" class="btn btn-primary">Save Changes</button>
           <button type="button" id="btn-reopen-survey" class="btn">Edit Full Onboarding Survey</button>
-        </div>
-      </form>
-
-      <div class="panel">
-        <div>
-          <h2 class="panel-title">Vision AI &amp; Cloud Registry Diagnostics</h2>
-          <p class="panel-desc">Configure Hugging Face Vision model and inspect live Cloud Firestore document counts.</p>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="set-vision-model">Vision Language Model</label>
-          <select id="set-vision-model" class="select">
-            ${SUPPORTED_VISION_MODELS.map(
-    (m) => `<option value="${escapeHtml(m.id)}" ${state.selectedModel === m.id ? "selected" : ""}>${escapeHtml(m.label)}</option>`
-  ).join("")}
-          </select>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg-elevated);border:1px solid var(--border-steel);border-radius:var(--radius-sm);">
-          <span>Vision AI Status</span>
-          <span class="badge ${cloudTokenPresent ? "badge-emerald" : "badge-amber"}">
-            ${cloudTokenPresent ? "Connected via Cloud Config" : "Unavailable"}
-          </span>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;">
-          <div class="kpi-card" style="padding:10px;"><span class="kpi-label">Sites</span><strong class="mono">${state.sites.length}</strong></div>
-          <div class="kpi-card" style="padding:10px;"><span class="kpi-label">Resellers</span><strong class="mono">${state.resellers.length}</strong></div>
-          <div class="kpi-card" style="padding:10px;"><span class="kpi-label">Benchmarks</span><strong class="mono">${state.benchmarks.length}</strong></div>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" id="btn-sync-registry" class="btn">Sync Registry</button>
           <button type="button" id="btn-settings-signout" class="btn btn-danger">Sign Out</button>
         </div>
-      </div>
+      </form>
     </section>
   `;
 
@@ -1969,22 +1940,6 @@ function renderSettings() {
   });
 
   document.getElementById("btn-reopen-survey")?.addEventListener("click", () => openSurveyModal(state.activeRole));
-
-  document.getElementById("set-vision-model")?.addEventListener("change", (e) => {
-    state.selectedModel = e.target.value;
-    localStorage.setItem("ss_vision_model", state.selectedModel);
-    renderSettings();
-    showToast("Vision model updated.");
-  });
-
-  document.getElementById("btn-sync-registry")?.addEventListener("click", async () => {
-    const registries = await syncAndLoadRegistries({ getCollectionDocs, batchSetDocs });
-    state.sites = registries.sites;
-    state.resellers = registries.resellers;
-    state.benchmarks = registries.benchmarks;
-    renderSettings();
-    showToast("Cloud Firestore registry synchronized.");
-  });
 
   document.getElementById("btn-settings-signout")?.addEventListener("click", () => signOutUser());
 }

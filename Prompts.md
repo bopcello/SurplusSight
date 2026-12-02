@@ -697,3 +697,26 @@ use the hf token in the hf token.txt file by default. remove the config in the s
 - Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) to use the Cloud Firestore-provisioned `hf token.txt` (`app_config/vision.hf_token`) by default with `Qwen/Qwen3-VL-8B-Instruct` as the default model.
 - Removed the API key / token override inputs and handlers from **Settings** (`renderSettings()`).
 - Verified `node --check` and `verify_app.js`, then committed and pushed to `origin/main`.
+
+
+---
+
+## Prompt 21
+
+- **Timestamp (Local):** `2026-12-02T11:43:33+05:30`
+- **Timestamp (UTC):** `2026-12-02T06:13:33Z`
+- **Open / Referenced Files:**
+  - Other Open Documents: `README.md`, `js/vision-engine.js`, `firestore.rules`, `js/app.js`, `Home.html`
+  - Uploaded Image: `C:/Users/Salil/.gemini/antigravity/brain/c19a93f1-ed20-4945-994a-bf71ec9a7ede/.user_uploaded/media_1796192011782_4b464fc6.png`
+
+### Verbatim Prompt
+
+```text
+remove this part in the settings and make 100% sure that the hf token provided works. in your own terminal, try some small prompt and see if the image to text feature works with the given token
+```
+
+### Context Retrieved With This Prompt
+
+- Removed the entire **Vision AI & Cloud Registry Diagnostics** panel from **Settings** in [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) (keeping **Sign Out** in the profile panel).
+- Tested `hf token.txt` blindly in terminal against `https://huggingface.co/api/whoami-v2` (authenticated as `bopcello`, `isPro: False`) and `https://router.huggingface.co/v1/chat/completions` (`Qwen/Qwen3-VL-8B-Instruct` with a 1×1 PNG + `"Describe this image in 3 words."`), observing `HTTP 402`: *"Purchase pre-paid credits to continue using Inference Providers. Alternatively, subscribe to PRO to get monthly included credits."*
+- Verified `node --check js/app.js` and `verify_app.js`, then committed and pushed to `origin/main`.
