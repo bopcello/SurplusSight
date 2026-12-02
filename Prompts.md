@@ -418,3 +418,29 @@ add gitignore and put the token in it
 
 - Created [`.gitignore`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/.gitignore) ignoring `hf token.txt`, `.env*`, key/credential files, and OS/editor artifacts.
 - Verified via `git status --short` that `hf token.txt` is excluded from Git tracking.
+
+
+---
+
+## Prompt 12
+
+- **Timestamp (Local):** `2026-12-02T10:40:43+05:30`
+- **Timestamp (UTC):** `2026-12-02T05:10:43Z`
+- **Open / Referenced Files:**
+  - `d:\Experiments\git avalanche 2026 prompathon\README.md` (other open document)
+  - `d:\Experiments\git avalanche 2026 prompathon\Home.html` (other open document)
+  - `d:\Experiments\git avalanche 2026 prompathon\3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx` (other open document)
+
+### Verbatim Prompt
+
+```text
+execute the full implementation plan. new data is in the repo. put it in db. wire up everything
+```
+
+### Context Retrieved With This Prompt
+
+- Read [`IMPLEMENTATION_PLAN.md`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/IMPLEMENTATION_PLAN.md), [`Prompts.md`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/Prompts.md), [`.gitignore`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/.gitignore), [`Home.html`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/Home.html), and [`index.html`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/index.html) (lines 420–656).
+- Inspected the 3 new enriched CSV datasets in the repository: `ACFCD8CDD654AD7A19FD6D0A65B81C52-construction_sites_real_enriched.csv` (20 rows), `ACB9C40295ED38F87ABD430C609EA81A-resellers_dataset_real_enriched__1_.csv` (50 rows), and `ACFA27CBDC5BD3DD27E507E6781FA564-karnataka_material_price_benchmarks__1_.csv` (8 rows).
+- Installed `anthropics/skills` → `frontend-design` into [`.agents/skills/frontend-design/SKILL.md`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/.agents/skills/frontend-design/SKILL.md) and read it in full.
+- Enabled `firestore.googleapis.com` on project `surplussight`, created the `(default)` Firestore database in `asia-south1`, deployed [`firestore.rules`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/firestore.rules), blindly provisioned `hf token.txt` into `app_config/vision` without reading or printing the secret, and seeded 20 `construction_sites`, 50 `resellers`, and 8 `material_benchmarks` into Cloud Firestore.
+- Built [`js/data-registry.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/data-registry.js), [`js/firebase-client.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/firebase-client.js), [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js), [`css/app.css`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/css/app.css), [`Home.html`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/Home.html), and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js), and verified syntax (`node --check`), DOM ID cross-checks, 4-tab enforcement, and production-copy audits.
