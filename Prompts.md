@@ -444,3 +444,25 @@ execute the full implementation plan. new data is in the repo. put it in db. wir
 - Installed `anthropics/skills` → `frontend-design` into [`.agents/skills/frontend-design/SKILL.md`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/.agents/skills/frontend-design/SKILL.md) and read it in full.
 - Enabled `firestore.googleapis.com` on project `surplussight`, created the `(default)` Firestore database in `asia-south1`, deployed [`firestore.rules`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/firestore.rules), blindly provisioned `hf token.txt` into `app_config/vision` without reading or printing the secret, and seeded 20 `construction_sites`, 50 `resellers`, and 8 `material_benchmarks` into Cloud Firestore.
 - Built [`js/data-registry.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/data-registry.js), [`js/firebase-client.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/firebase-client.js), [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js), [`css/app.css`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/css/app.css), [`Home.html`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/Home.html), and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js), and verified syntax (`node --check`), DOM ID cross-checks, 4-tab enforcement, and production-copy audits.
+
+
+---
+
+## Prompt 13
+
+- **Timestamp (Local):** `2026-12-02T11:02:15+05:30`
+- **Timestamp (UTC):** `2026-12-02T05:32:15Z`
+- **Open / Referenced Files:**
+  - Active Document: `d:\Experiments\git avalanche 2026 prompathon\Home.html` (cursor line 1)
+  - Other Open Documents: `js/app.js`, `README.md`, `css/app.css`, `3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+
+### Verbatim Prompt
+
+```text
+there is an issue. overwrite whole cloud repo with commit "built app v1.0.0"
+```
+
+### Context Retrieved With This Prompt
+
+- Checked `git status --short`, `git branch -a`, and `git remote -v` (`main` -> `https://github.com/bopcello/SurplusSight.git`).
+- Staged all tracked/untracked workspace files (verifying `hf token.txt` remains excluded via `.gitignore`), created commit `"built app v1.0.0"`, and force-pushed to `origin/main`.
