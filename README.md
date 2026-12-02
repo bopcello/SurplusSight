@@ -123,7 +123,7 @@ flowchart LR
 
 ### Live Portal
 
-Visit the hosted authentication portal on GitHub Pages:
+Visit the webapp here:
 👉 **[https://bopcello.github.io/SurplusSight/](https://bopcello.github.io/SurplusSight/)**
 
 ### Local Preview
@@ -198,3 +198,4 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 - README structure inspired by [othneildrew/Best-README-Template](https://github.com/othneildrew/Best-README-Template) and [matiassingers/awesome-readme](https://github.com/matiassingers/awesome-readme)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
+
