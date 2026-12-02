@@ -157,8 +157,13 @@ function getEffectiveHfToken() {
   return state.visionConfig?.hf_token || "";
 }
 
+function getEffectiveNvidiaKey() {
+  return state.visionConfig?.nvidia_nim_key || "";
+}
+
 function isVisionConnected() {
-  return Boolean(getEffectiveHfToken());
+  const provider = getModelProvider(state.selectedModel);
+  return provider === "nvidia" ? Boolean(getEffectiveNvidiaKey()) : Boolean(getEffectiveHfToken());
 }
 
 function openDrawer(title, bodyHtml) {
@@ -782,8 +787,10 @@ function bindContractorDashboardEvents() {
   });
 
   document.getElementById("btn-run-vision")?.addEventListener("click", async () => {
+    const provider = getModelProvider(state.selectedModel);
     const hfToken = getEffectiveHfToken();
-    if (!hfToken) {
+    const nvidiaKey = getEffectiveNvidiaKey();
+    if ((provider === "nvidia" && !nvidiaKey) || (provider === "huggingface" && !hfToken)) {
       showToast("Vision AI configuration is not available in Cloud Config.", true);
       return;
     }
@@ -806,7 +813,8 @@ function bindContractorDashboardEvents() {
         siteName,
         pileId: state.capture.pileId,
         modelId: state.selectedModel,
-        hfToken
+        hfToken,
+        nvidiaKey
       });
 
       const previousInspection = state.inspections.find((i) => i.pile_id === state.capture.pileId) || null;

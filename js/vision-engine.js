@@ -2,26 +2,22 @@ import { MATERIAL_FACTORS } from "./data-registry.js";
 
 export const HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions";
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+export const NVIDIA_NIM_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 
 export const SUPPORTED_VISION_MODELS = [
   {
+    id: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    label: "NVIDIA Nemotron 3.5 Super VL 120B (Default)",
+    provider: "nvidia"
+  },
+  {
     id: "Qwen/Qwen3-VL-8B-Instruct",
-    label: "Qwen3-VL-8B-Instruct (Default)",
+    label: "Qwen3-VL-8B-Instruct (HF Router)",
     provider: "huggingface"
   },
   {
     id: "Qwen/Qwen3-VL-30B-A3B-Instruct",
-    label: "Qwen3-VL-30B-A3B-Instruct (High Detail)",
-    provider: "huggingface"
-  },
-  {
-    id: "google/gemma-3-12b-it",
-    label: "Gemma-3-12B-IT (Multimodal)",
-    provider: "huggingface"
-  },
-  {
-    id: "meta-llama/Llama-4-Scout-17B-16E-Instruct",
-    label: "Llama-4-Scout-17B-16E-Instruct",
+    label: "Qwen3-VL-30B-A3B-Instruct (HF Router)",
     provider: "huggingface"
   }
 ];
@@ -29,6 +25,7 @@ export const SUPPORTED_VISION_MODELS = [
 export function getModelProvider(modelId) {
   const found = SUPPORTED_VISION_MODELS.find((m) => m.id === modelId);
   if (found) return found.provider;
+  if (String(modelId || "").startsWith("nvidia/")) return "nvidia";
   if (String(modelId || "").startsWith("openrouter/") || String(modelId || "").endsWith(":free")) {
     return "openrouter";
   }
@@ -112,18 +109,16 @@ function loadImageFromBlob(blob) {
  * Calls Hugging Face Inference Providers OpenAI-compatible Vision API
  * and returns a normalized structured pile inspection report.
  */
-export async function analyzePileWithVLM({ dataUrl, siteName, pileId, modelId, hfToken, openRouterKey }) {
+export async function analyzePileWithVLM({ dataUrl, siteName, pileId, modelId, hfToken, nvidiaKey, openRouterKey }) {
   const chosenModel = modelId || SUPPORTED_VISION_MODELS[0].id;
   const provider = getModelProvider(chosenModel);
-  const apiUrl = provider === "openrouter" ? OPENROUTER_URL : HF_ROUTER_URL;
-  const authToken = provider === "openrouter" ? openRouterKey : hfToken;
+  const apiUrl =
+    provider === "nvidia" ? NVIDIA_NIM_URL : provider === "openrouter" ? OPENROUTER_URL : HF_ROUTER_URL;
+  const authToken =
+    provider === "nvidia" ? nvidiaKey : provider === "openrouter" ? openRouterKey : hfToken;
 
   if (!authToken) {
-    throw new Error(
-      provider === "openrouter"
-        ? "OpenRouter API key is required for openrouter/free. Add your free OpenRouter key in Settings."
-        : "Hugging Face token is not configured. Check Settings or Cloud Config."
-    );
+    throw new Error("Vision AI key is not configured in Cloud Config.");
   }
 
   const systemPrompt = [
@@ -161,25 +156,35 @@ export async function analyzePileWithVLM({ dataUrl, siteName, pileId, modelId, h
     headers["X-Title"] = "SurplusSight";
   }
 
-  const response = await fetch(apiUrl, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      model: chosenModel,
-      temperature: 0.15,
-      max_tokens: 900,
-      messages: [
-        { role: "system", content: systemPrompt },
-        {
-          role: "user",
-          content: [
-            { type: "text", text: userPrompt },
-            { type: "image_url", image_url: { url: dataUrl } }
-          ]
-        }
-      ]
-    })
-  });
+  let response;
+  try {
+    response = await fetch(apiUrl, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: chosenModel,
+        temperature: 0.15,
+        max_tokens: 900,
+        messages: [
+          { role: "system", content: systemPrompt },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: userPrompt },
+              { type: "image_url", image_url: { url: dataUrl } }
+            ]
+          }
+        ]
+      })
+    });
+  } catch (networkErr) {
+    if (provider === "nvidia") {
+      throw new Error(
+        "Browser CORS blocked direct request to integrate.api.nvidia.com. Use a CORS-enabled proxy or local CORS-unblocked browser session."
+      );
+    }
+    throw networkErr;
+  }
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");

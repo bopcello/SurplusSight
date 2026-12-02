@@ -720,3 +720,31 @@ remove this part in the settings and make 100% sure that the hf token provided w
 - Removed the entire **Vision AI & Cloud Registry Diagnostics** panel from **Settings** in [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) (keeping **Sign Out** in the profile panel).
 - Tested `hf token.txt` blindly in terminal against `https://huggingface.co/api/whoami-v2` (authenticated as `bopcello`, `isPro: False`) and `https://router.huggingface.co/v1/chat/completions` (`Qwen/Qwen3-VL-8B-Instruct` with a 1×1 PNG + `"Describe this image in 3 words."`), observing `HTTP 402`: *"Purchase pre-paid credits to continue using Inference Providers. Alternatively, subscribe to PRO to get monthly included credits."*
 - Verified `node --check js/app.js` and `verify_app.js`, then committed and pushed to `origin/main`.
+
+
+---
+
+## Prompt 22
+
+- **Timestamp (Local):** `2026-12-02T11:54:16+05:30`
+- **Timestamp (UTC):** `2026-12-02T06:24:16Z`
+- **Open / Referenced Files:**
+  - Other Open Documents: `README.md`, `js/vision-engine.js`, `firestore.rules`, `js/app.js`, `Home.html`
+
+### Verbatim Prompt
+
+```text
+free nvidia nim key:
+
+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
+
+wire this up instead
+```
+
+### Context Retrieved With This Prompt
+
+- Queried `https://integrate.api.nvidia.com/v1/models` and tested live image-to-text inference on `nvidia/nemotron-3.5-super-vl-120b-a12b` (`HTTP 200`, reply `"It is white"`).
+- Checked `OPTIONS` preflight on `https://integrate.api.nvidia.com/v1/chat/completions` and observed `Access-Control-Allow-Origin` is not returned by NVIDIA NIM's endpoint.
+- Provisioned `nvidia_nim_key` and `default_model: "nvidia/nemotron-3.5-super-vl-120b-a12b"` into Cloud Firestore `app_config/vision`.
+- Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) to default to `nvidia/nemotron-3.5-super-vl-120b-a12b` via `https://integrate.api.nvidia.com/v1/chat/completions` using `state.visionConfig.nvidia_nim_key`, with explicit browser CORS error messaging if blocked by the browser.
+- Verified `node --check` and `verify_app.js`, then committed and pushed to `origin/main`.
