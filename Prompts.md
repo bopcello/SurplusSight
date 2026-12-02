@@ -748,3 +748,26 @@ wire this up instead
 - Provisioned `nvidia_nim_key` and `default_model: "nvidia/nemotron-3.5-super-vl-120b-a12b"` into Cloud Firestore `app_config/vision`.
 - Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) to default to `nvidia/nemotron-3.5-super-vl-120b-a12b` via `https://integrate.api.nvidia.com/v1/chat/completions` using `state.visionConfig.nvidia_nim_key`, with explicit browser CORS error messaging if blocked by the browser.
 - Verified `node --check` and `verify_app.js`, then committed and pushed to `origin/main`.
+
+
+---
+
+## Prompt 23
+
+- **Timestamp (Local):** `2026-12-02T12:00:11+05:30`
+- **Timestamp (UTC):** `2026-12-02T06:30:11Z`
+- **Open / Referenced Files:**
+  - Other Open Documents: `README.md`, `js/vision-engine.js`, `firestore.rules`, `js/app.js`, `Home.html`
+  - Uploaded Image: `C:/Users/Salil/.gemini/antigravity/brain/c19a93f1-ed20-4945-994a-bf71ec9a7ede/.user_uploaded/media_1796193003113_e804d1ec.png`
+
+### Verbatim Prompt
+
+```text
+make cors enabled browser session
+```
+
+### Context Retrieved With This Prompt
+
+- Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) so `NVIDIA_NIM_URL` automatically routes to `/api/nvidia/v1/chat/completions` when served from `localhost` or `127.0.0.1`.
+- Created and started a local Python HTTP + CORS proxy server (`http://localhost:8080`) that serves the repository and proxies `/api/nvidia/v1/chat/completions` to `https://integrate.api.nvidia.com/v1/chat/completions` with `Access-Control-Allow-Origin: *`.
+- Verified `http://localhost:8080/api/nvidia/v1/chat/completions` and `node --check js/vision-engine.js`, then committed and pushed to `origin/main`.

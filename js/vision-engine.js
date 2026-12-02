@@ -2,7 +2,11 @@ import { MATERIAL_FACTORS } from "./data-registry.js";
 
 export const HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions";
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-export const NVIDIA_NIM_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+export const NVIDIA_NIM_URL =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "/api/nvidia/v1/chat/completions"
+    : "https://integrate.api.nvidia.com/v1/chat/completions";
 
 export const SUPPORTED_VISION_MODELS = [
   {
