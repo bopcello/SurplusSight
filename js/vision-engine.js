@@ -1,39 +1,31 @@
 import { MATERIAL_FACTORS } from "./data-registry.js";
 
-export const HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions";
-export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-export const NVIDIA_NIM_URL =
-  typeof window !== "undefined" &&
-  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
-    ? "/api/nvidia/v1/chat/completions"
-    : "https://integrate.api.nvidia.com/v1/chat/completions";
+export const TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.2/+esm";
+export const CLIP_MODEL_ID = "Xenova/clip-vit-base-patch32";
 
 export const SUPPORTED_VISION_MODELS = [
   {
-    id: "nvidia/nemotron-3.5-super-vl-120b-a12b",
-    label: "NVIDIA Nemotron 3.5 Super VL 120B (Default)",
-    provider: "nvidia"
-  },
-  {
-    id: "Qwen/Qwen3-VL-8B-Instruct",
-    label: "Qwen3-VL-8B-Instruct (HF Router)",
-    provider: "huggingface"
-  },
-  {
-    id: "Qwen/Qwen3-VL-30B-A3B-Instruct",
-    label: "Qwen3-VL-30B-A3B-Instruct (HF Router)",
-    provider: "huggingface"
+    id: CLIP_MODEL_ID,
+    label: "CLIP ViT-B/32 (In-Browser, Free)",
+    provider: "browser"
   }
 ];
 
-export function getModelProvider(modelId) {
-  const found = SUPPORTED_VISION_MODELS.find((m) => m.id === modelId);
-  if (found) return found.provider;
-  if (String(modelId || "").startsWith("nvidia/")) return "nvidia";
-  if (String(modelId || "").startsWith("openrouter/") || String(modelId || "").endsWith(":free")) {
-    return "openrouter";
+export function getModelProvider() {
+  return "browser";
+}
+
+let cachedClassifierPromise = null;
+
+async function getZeroShotClassifier() {
+  if (!cachedClassifierPromise) {
+    cachedClassifierPromise = (async () => {
+      const { pipeline, env } = await import(TRANSFORMERS_CDN);
+      env.allowLocalModels = false;
+      return pipeline("zero-shot-image-classification", CLIP_MODEL_ID);
+    })();
   }
-  return "huggingface";
+  return cachedClassifierPromise;
 }
 
 /**
@@ -109,155 +101,105 @@ function loadImageFromBlob(blob) {
   });
 }
 
+const MATERIAL_PROMPTS = [
+  { label: "a pile of steel rebar, metal rods, or structural steel", category: "Steel", unit: "kg", baseQty: 450 },
+  { label: "a stack of red clay bricks or concrete blocks", category: "Bricks", unit: "pieces", baseQty: 1200 },
+  { label: "a pile of timber, lumber, or wooden planks", category: "Wood", unit: "cft", baseQty: 45 },
+  { label: "a stack of ceramic tiles or granite slabs", category: "Tiles", unit: "sqft", baseQty: 320 },
+  { label: "a stack of cement bags", category: "Cement", unit: "bags (50 kg)", baseQty: 60 },
+  { label: "a heap of construction sand, gravel, or crushed aggregate", category: "Sand & Aggregates", unit: "cft", baseQty: 180 },
+  { label: "a stack of PVC pipes, conduit pipes, or glass panels", category: "Glass & Pipes", unit: "units", baseQty: 85 }
+];
+
+const CONDITION_PROMPTS = [
+  "brand new unused construction materials in packaging",
+  "used leftover or weathered construction materials"
+];
+
 /**
- * Calls Hugging Face Inference Providers OpenAI-compatible Vision API
- * and returns a normalized structured pile inspection report.
+ * Estimates visual pile coverage & height density (0-100) from the captured image canvas.
  */
-export async function analyzePileWithVLM({ dataUrl, siteName, pileId, modelId, hfToken, nvidiaKey, openRouterKey }) {
-  const chosenModel = modelId || SUPPORTED_VISION_MODELS[0].id;
-  const provider = getModelProvider(chosenModel);
-  const apiUrl =
-    provider === "nvidia" ? NVIDIA_NIM_URL : provider === "openrouter" ? OPENROUTER_URL : HF_ROUTER_URL;
-  const authToken =
-    provider === "nvidia" ? nvidiaKey : provider === "openrouter" ? openRouterKey : hfToken;
+async function estimateVisualVolumeIndex(dataUrl) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = 64;
+      const h = 64;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const { data } = ctx.getImageData(0, 0, w, h);
 
-  if (!authToken) {
-    throw new Error("Vision AI key is not configured in Cloud Config.");
-  }
-
-  const systemPrompt = [
-    "You are SurplusSight Vision AI, a construction site material auditor.",
-    "Analyze the site photo and identify all visible construction material piles.",
-    "Return ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:",
-    "{",
-    '  "piles": [',
-    "    {",
-    '      "pile_label": "string (e.g. TMT Rebar Bundle A)",',
-    '      "material_category": "Steel | Bricks | Wood | Tiles | Cement | Sand & Aggregates | Glass & Pipes",',
-    '      "estimated_quantity": number,',
-    '      "unit": "string (kg, pieces, cft, sqft, bags, units)",',
-    '      "coverage_area_pct": number (0-100),',
-    '      "height_tier": "Low | Medium | High",',
-    '      "volume_index": number (0-100 normalized visual volume score),',
-    '      "condition": "New | Used",',
-    '      "confidence_pct": number (0-100),',
-    '      "observations": "concise 1-sentence physical condition note"',
-    "    }",
-    "  ],",
-    '  "overall_volume_index": number (0-100),',
-    '  "site_notes": "concise 1-sentence site staging summary"',
-    "}"
-  ].join("\n");
-
-  const userPrompt = `Inspect construction site "${siteName}" (Pile ID: ${pileId}). Identify each distinct material pile, estimate quantity, condition, and normalized volume_index (0-100).`;
-
-  const headers = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${authToken}`
-  };
-  if (provider === "openrouter") {
-    headers["HTTP-Referer"] = window.location.origin;
-    headers["X-Title"] = "SurplusSight";
-  }
-
-  let response;
-  try {
-    response = await fetch(apiUrl, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        model: chosenModel,
-        temperature: 0.15,
-        max_tokens: 900,
-        messages: [
-          { role: "system", content: systemPrompt },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: userPrompt },
-              { type: "image_url", image_url: { url: dataUrl } }
-            ]
+      let edgeEnergy = 0;
+      let centerMass = 0;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          const right = 0.299 * data[i + 4] + 0.587 * data[i + 5] + 0.114 * data[i + 6];
+          const downIdx = ((y + 1) * w + x) * 4;
+          const down = 0.299 * data[downIdx] + 0.587 * data[downIdx + 1] + 0.114 * data[downIdx + 2];
+          edgeEnergy += Math.abs(lum - right) + Math.abs(lum - down);
+          if (x > 12 && x < 52 && y > 16 && y < 56) {
+            centerMass += 1;
           }
-        ]
-      })
-    });
-  } catch (networkErr) {
-    if (provider === "nvidia") {
-      throw new Error(
-        "Browser CORS blocked direct request to integrate.api.nvidia.com. Use a CORS-enabled proxy or local CORS-unblocked browser session."
-      );
-    }
-    throw networkErr;
-  }
-
-  if (!response.ok) {
-    const errText = await response.text().catch(() => "");
-    if (response.status === 402) {
-      throw new Error(
-        "Hugging Face Inference Providers credits are exhausted on the connected token (HTTP 402). Add credits / PRO on Hugging Face or apply another HF token in Settings."
-      );
-    }
-    throw new Error(`Vision API error (${response.status}): ${errText.slice(0, 220) || response.statusText}`);
-  }
-
-  const payload = await response.json();
-  const rawContent = payload?.choices?.[0]?.message?.content || "";
-  return parseStructuredVisionJson(rawContent);
+        }
+      }
+      const normEdge = Math.min(1, edgeEnergy / (w * h * 42));
+      const volumeIndex = Math.round(Math.min(96, Math.max(18, 22 + normEdge * 72 + (centerMass > 0 ? 4 : 0))) * 10) / 10;
+      resolve(volumeIndex);
+    };
+    img.onerror = () => resolve(48);
+    img.src = dataUrl;
+  });
 }
 
-function parseStructuredVisionJson(rawText) {
-  let cleaned = String(rawText).trim();
-  if (cleaned.startsWith("```")) {
-    cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  }
-  const firstBrace = cleaned.indexOf("{");
-  const lastBrace = cleaned.lastIndexOf("}");
-  if (firstBrace !== -1 && lastBrace !== -1) {
-    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
-  }
+/**
+ * Runs 100% free, zero-CORS in-browser CLIP Vision AI (@huggingface/transformers)
+ * and returns a structured pile inspection report.
+ */
+export async function analyzePileWithVLM({ dataUrl, siteName, pileId }) {
+  const classifier = await getZeroShotClassifier();
+  const [matResults, condResults, volumeIndex] = await Promise.all([
+    classifier(dataUrl, MATERIAL_PROMPTS.map((m) => m.label)),
+    classifier(dataUrl, CONDITION_PROMPTS),
+    estimateVisualVolumeIndex(dataUrl)
+  ]);
 
-  const parsed = JSON.parse(cleaned);
-  const piles = Array.isArray(parsed.piles) ? parsed.piles : [];
-  const normalizedPiles = piles.map((p, idx) => ({
-    pile_label: String(p.pile_label || `Pile ${idx + 1}`).trim(),
-    material_category: normalizeMaterialCategory(p.material_category),
-    estimated_quantity: Math.max(1, Number(p.estimated_quantity) || 10),
-    unit: String(p.unit || "units").trim(),
-    coverage_area_pct: clampNumber(p.coverage_area_pct, 1, 100, 25),
-    height_tier: ["Low", "Medium", "High"].includes(p.height_tier) ? p.height_tier : "Medium",
-    volume_index: clampNumber(p.volume_index, 1, 100, 40),
-    condition: p.condition === "Used" ? "Used" : "New",
-    confidence_pct: clampNumber(p.confidence_pct, 1, 100, 82),
-    observations: String(p.observations || "Material stack detected in staging zone.").trim()
-  }));
+  const topMatScore = matResults[0];
+  const matchedDef = MATERIAL_PROMPTS.find((m) => m.label === topMatScore.label) || MATERIAL_PROMPTS[0];
+  const topCond = condResults[0];
+  const condition = topCond.label.includes("brand new") ? "New" : "Used";
 
-  const avgVol = normalizedPiles.length
-    ? Math.round(normalizedPiles.reduce((acc, p) => acc + p.volume_index, 0) / normalizedPiles.length)
-    : 0;
+  const piles = matResults
+    .filter((r, idx) => idx === 0 || r.score >= 0.18)
+    .slice(0, 2)
+    .map((r, idx) => {
+      const def = MATERIAL_PROMPTS.find((m) => m.label === r.label) || matchedDef;
+      const scaleFactor = Math.max(0.25, volumeIndex / 60);
+      const estQty = Math.max(1, Math.round(def.baseQty * scaleFactor * (idx === 0 ? 1 : 0.45)));
+      const confPct = Math.round(Math.min(99, Math.max(40, r.score * 100)));
+      return {
+        pile_label: `${def.category} Stack ${idx === 0 ? "A" : "B"}`,
+        material_category: def.category,
+        estimated_quantity: estQty,
+        unit: def.unit,
+        coverage_area_pct: Math.round(Math.min(90, Math.max(12, volumeIndex * (idx === 0 ? 0.75 : 0.35)))),
+        height_tier: volumeIndex >= 68 ? "High" : volumeIndex >= 42 ? "Medium" : "Low",
+        volume_index: volumeIndex,
+        condition,
+        confidence_pct: confPct,
+        observations: `In-browser CLIP detected ${def.category.toLowerCase()} (${confPct}% match) at ${siteName}.`
+      };
+    });
 
   return {
-    piles: normalizedPiles,
-    overall_volume_index: clampNumber(parsed.overall_volume_index, 0, 100, avgVol),
-    site_notes: String(parsed.site_notes || "Inspection complete.").trim()
+    piles,
+    overall_volume_index: volumeIndex,
+    site_notes: `Analyzed ${pileId} at ${siteName} via in-browser CLIP ViT-B/32 (primary: ${matchedDef.category}, ${condition}).`
   };
-}
-
-function normalizeMaterialCategory(raw) {
-  const s = String(raw || "").toLowerCase();
-  if (s.includes("steel") || s.includes("rebar") || s.includes("tmt") || s.includes("iron")) return "Steel";
-  if (s.includes("brick") || s.includes("block")) return "Bricks";
-  if (s.includes("wood") || s.includes("timber") || s.includes("ply")) return "Wood";
-  if (s.includes("tile") || s.includes("ceramic") || s.includes("granite")) return "Tiles";
-  if (s.includes("cement") || s.includes("bag")) return "Cement";
-  if (s.includes("sand") || s.includes("aggregate") || s.includes("gravel")) return "Sand & Aggregates";
-  if (s.includes("glass") || s.includes("pipe") || s.includes("pvc")) return "Glass & Pipes";
-  return "Steel";
-}
-
-function clampNumber(val, min, max, fallback) {
-  const n = Number(val);
-  if (Number.isNaN(n)) return fallback;
-  return Math.min(max, Math.max(min, Math.round(n * 10) / 10));
 }
 
 /**

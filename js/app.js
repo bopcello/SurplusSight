@@ -153,17 +153,8 @@ function refreshIcons() {
   }
 }
 
-function getEffectiveHfToken() {
-  return state.visionConfig?.hf_token || "";
-}
-
-function getEffectiveNvidiaKey() {
-  return state.visionConfig?.nvidia_nim_key || "";
-}
-
 function isVisionConnected() {
-  const provider = getModelProvider(state.selectedModel);
-  return provider === "nvidia" ? Boolean(getEffectiveNvidiaKey()) : Boolean(getEffectiveHfToken());
+  return true;
 }
 
 function openDrawer(title, bodyHtml) {
@@ -572,8 +563,8 @@ function renderContractorDashboard() {
           <h2 class="panel-title">Vision AI Photo Capture &amp; Temporal Pile Inspector</h2>
           <p class="panel-desc">Capture or upload a site photo, apply Edge Privacy Blur, and compare volume against the prior inspection to classify Supplies vs. Surplus piles.</p>
         </div>
-        <span class="badge ${isVisionConnected() ? "badge-emerald" : "badge-amber"}">
-          ${isVisionConnected() ? `Vision AI Connected (${escapeHtml(state.selectedModel)})` : "API Key Required in Settings"}
+        <span class="badge badge-emerald">
+          In-Browser Vision AI Ready
         </span>
       </div>
 
@@ -787,13 +778,6 @@ function bindContractorDashboardEvents() {
   });
 
   document.getElementById("btn-run-vision")?.addEventListener("click", async () => {
-    const provider = getModelProvider(state.selectedModel);
-    const hfToken = getEffectiveHfToken();
-    const nvidiaKey = getEffectiveNvidiaKey();
-    if ((provider === "nvidia" && !nvidiaKey) || (provider === "huggingface" && !hfToken)) {
-      showToast("Vision AI configuration is not available in Cloud Config.", true);
-      return;
-    }
     const siteName =
       (document.getElementById("cap-site-name")?.value || state.capture.siteName || state.profile?.survey_profile?.org_name || "Active Construction Site").trim();
     const siteLocation =
@@ -812,9 +796,7 @@ function bindContractorDashboardEvents() {
         dataUrl: state.capture.imageDataUrl,
         siteName,
         pileId: state.capture.pileId,
-        modelId: state.selectedModel,
-        hfToken,
-        nvidiaKey
+        modelId: state.selectedModel
       });
 
       const previousInspection = state.inspections.find((i) => i.pile_id === state.capture.pileId) || null;

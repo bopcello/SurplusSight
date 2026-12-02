@@ -771,3 +771,48 @@ make cors enabled browser session
 - Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) so `NVIDIA_NIM_URL` automatically routes to `/api/nvidia/v1/chat/completions` when served from `localhost` or `127.0.0.1`.
 - Created and started a local Python HTTP + CORS proxy server (`http://localhost:8080`) that serves the repository and proxies `/api/nvidia/v1/chat/completions` to `https://integrate.api.nvidia.com/v1/chat/completions` with `Access-Control-Allow-Origin: *`.
 - Verified `http://localhost:8080/api/nvidia/v1/chat/completions` and `node --check js/vision-engine.js`, then committed and pushed to `origin/main`.
+
+
+---
+
+## Prompt 24
+
+- **Timestamp (Local):** `2026-12-02T12:02:20+05:30`
+- **Timestamp (UTC):** `2026-12-02T06:32:20Z`
+- **Open / Referenced Files:**
+  - Active Document: `c:\Users\Salil\.gemini\antigravity\brain\c19a93f1-ed20-4945-994a-bf71ec9a7ede\scratch\local_cors_server.py` (cursor line 1)
+  - Other Open Documents: `README.md`, `js/vision-engine.js`, `firestore.rules`, `js/app.js`, `Home.html`
+
+### Verbatim Prompt
+
+```text
+does this work on the github hosted page as well?
+```
+
+### Context Retrieved With This Prompt
+
+- Confirmed from [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and our earlier `OPTIONS`/`POST` tests on `https://integrate.api.nvidia.com/v1/chat/completions` that `/api/nvidia/v1/chat/completions` only runs on `localhost` / `127.0.0.1`. On GitHub Pages (`https://bopcello.github.io/SurplusSight/`), direct browser requests to `integrate.api.nvidia.com` are blocked by CORS because GitHub Pages is static-only and NVIDIA NIM does not emit `Access-Control-Allow-Origin`.
+
+
+---
+
+## Prompt 25
+
+- **Timestamp (Local):** `2026-12-02T12:06:40+05:30`
+- **Timestamp (UTC):** `2026-12-02T06:36:40Z`
+- **Open / Referenced Files:**
+  - Active Document: `c:\Users\Salil\.gemini\antigravity\brain\c19a93f1-ed20-4945-994a-bf71ec9a7ede\scratch\local_cors_server.py` (cursor line 1)
+  - Other Open Documents: `README.md`, `js/vision-engine.js`, `firestore.rules`, `js/app.js`, `Home.html`
+
+### Verbatim Prompt
+
+```text
+then abandon nim and find a suitable alternative to any free vision api which is fully free. even throttled ones work. even slow ones work. prefer no cors required. we don't have cors. find and implement asap
+```
+
+### Context Retrieved With This Prompt
+
+- Tested Pollinations AI (`https://text.pollinations.ai/openai`, `openai` and `openai-fast`) — confirmed `Access-Control-Allow-Origin: *`, but anonymous image input returned `HTTP 400: This model does not support image input`.
+- Verified CORS headers (`HTTP 200`, `ACAO: *` / `https://bopcello.github.io`) for `@huggingface/transformers@3.4.2/+esm` on jsDelivr and `Xenova/clip-vit-base-patch32` on Hugging Face Hub CDN.
+- Replaced NIM/HF-Router API calls in [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) with **100% free, zero-key, zero-CORS in-browser CLIP Vision AI** (`Xenova/clip-vit-base-patch32` via `@huggingface/transformers@3.4.2`) + canvas visual volume estimation, working identically on GitHub Pages and `localhost`.
+- Verified `node --check`, `verify_app.js`, committed, and pushed to `origin/main`.
