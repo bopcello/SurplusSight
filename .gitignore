@@ -1,0 +1,14 @@
+# Secrets & local tokens
+hf token.txt
+.env
+.env.*
+*.pem
+*.key
+firebase-service-account*.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

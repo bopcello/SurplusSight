@@ -330,3 +330,91 @@ here is a hf token which you will never ever read or leak. it is in the file "hf
 
 - Did **not** read, open, or inspect `hf token.txt` in any tool call.
 - Updated [implementation_plan.md](file:///C:/Users/Salil/.gemini/antigravity/brain/5f8c25de-375d-440f-9dc4-fc256eb3acea/implementation_plan.md) to handle `hf token.txt` via `.gitignore` and a blind Python provisioning script that transfers the token to Firestore (`app_config/vision` for authenticated users) without ever printing or exposing the secret.
+
+
+---
+
+## Prompt 9
+
+- **Timestamp (Local):** 2026-12-02T08:14:24+05:30
+- **Timestamp (UTC):** 2026-12-02T02:44:24Z
+- **Open / Referenced Files:**
+  - `d:\Experiments\git avalanche 2026 prompathon\.git\COMMIT_EDITMSG` (other open document)
+  - `d:\Experiments\git avalanche 2026 prompathon\hf token.txt` (other open document — **not read**)
+  - `d:\Experiments\git avalanche 2026 prompathon\README.md` (other open document)
+  - `d:\Experiments\git avalanche 2026 prompathon\Home.html` (other open document)
+  - `d:\Experiments\git avalanche 2026 prompathon\3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx` (other open document)
+
+### Verbatim Prompt
+
+```text
+make the plan even more details and give a framework to build the ui for both including tabs, what should be shown and everything. limit to maximum of 4 tabs for anyone. 
+
+example tabs:
+1. dashboard
+2. My listings
+3. marketplace
+4. settings.
+
+common for both contractor and reseller.
+
+add a small survey at the beginning to determine stuff about the person after the popup of contractor/reseller. 
+
+store this data as user data in the firestore db.
+
+put this all in the implementation plan
+```
+
+### Context Retrieved With This Prompt
+
+- Updated [implementation_plan.md](file:///C:/Users/Salil/.gemini/antigravity/brain/5f8c25de-375d-440f-9dc4-fc256eb3acea/implementation_plan.md) with:
+  - A strict **4-tab UI framework** (`Dashboard`, `My Listings`, `Marketplace`, `Settings`) shared across both Contractor and Reseller roles.
+  - A 2-step entry flow: **Role Selection Modal** followed by a **role-tailored Onboarding Survey** persisted to Cloud Firestore `users/{uid}`.
+  - Component-by-component breakdown of every card, table, filter, drawer, and modal across all 4 tabs for both roles.
+
+
+---
+
+## Prompt 10
+
+- **Timestamp (Local):** 2026-12-02T08:43:00+05:30
+- **Timestamp (UTC):** 2026-12-02T03:13:00Z
+- **Open / Referenced Files:**
+  - `d:\Experiments\git avalanche 2026 prompathon\hf token.txt` (active document, cursor line 1 — **not read**)
+  - `d:\Experiments\git avalanche 2026 prompathon\Home.html` (other open document)
+  - `d:\Experiments\git avalanche 2026 prompathon\README.md` (other open document)
+  - `d:\Experiments\git avalanche 2026 prompathon\3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx` (other open document)
+
+### Verbatim Prompt
+
+```text
+save the implementation plan in the repo
+```
+
+### Context Retrieved With This Prompt
+
+- Copied [implementation_plan.md](file:///C:/Users/Salil/.gemini/antigravity/brain/5f8c25de-375d-440f-9dc4-fc256eb3acea/implementation_plan.md) into the repository root as [IMPLEMENTATION_PLAN.md](file:///d:/Experiments/git%20avalanche%202026%20prompathon/IMPLEMENTATION_PLAN.md).
+
+
+---
+
+## Prompt 11
+
+- **Timestamp (Local):** 2026-12-02T08:44:51+05:30
+- **Timestamp (UTC):** 2026-12-02T03:14:51Z
+- **Open / Referenced Files:**
+  - `d:\Experiments\git avalanche 2026 prompathon\IMPLEMENTATION_PLAN.md` (active document, cursor line 1)
+  - `d:\Experiments\git avalanche 2026 prompathon\README.md` (other open document)
+  - `d:\Experiments\git avalanche 2026 prompathon\Home.html` (other open document)
+  - `d:\Experiments\git avalanche 2026 prompathon\3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx` (other open document)
+
+### Verbatim Prompt
+
+```text
+add gitignore and put the token in it
+```
+
+### Context Retrieved With This Prompt
+
+- Created [`.gitignore`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/.gitignore) ignoring `hf token.txt`, `.env*`, key/credential files, and OS/editor artifacts.
+- Verified via `git status --short` that `hf token.txt` is excluded from Git tracking.
