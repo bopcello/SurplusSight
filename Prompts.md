@@ -549,3 +549,86 @@ resolve error and make sure any vision model is connected to the product
 - Tested live inference on those 4 models via `https://router.huggingface.co/v1/chat/completions`, observing HTTP `402` (*Inference Providers credits exhausted on the HF account*).
 - Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) to default to `Qwen/Qwen3-VL-8B-Instruct`, migrate any cached `localStorage` model selection, and surface a clear HTTP 402 credit message if credits are exhausted.
 - Verified JS syntax (`node --check`) and `verify_app.js`, then committed and pushed to `origin/main`.
+
+
+---
+
+## Prompt 15
+
+- **Timestamp (Local):** `2026-12-02T11:10:22+05:30` *(combined with follow-up at `2026-12-02T11:15:20+05:30`)*
+- **Timestamp (UTC):** `2026-12-02T05:40:22Z`
+- **Open / Referenced Files:**
+  - Active Document: `d:\Experiments\git avalanche 2026 prompathon\Home.html` (cursor line 174)
+  - Other Open Documents: `js/app.js`, `README.md`, `css/app.css`, `3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+
+### Verbatim Prompt
+
+```text
+if i'm a contractor, i should see all the resellers in "marketplace", and vice versa. 
+
+remove the dashboard under each tab. it should should zero because i technically have zero listings. 
+```
+```text
+continue. 
+
+also, we want a contractor to add his own construction site, not choose from a dropdown of the ones in db.
+
+similarly for reseller as well. we want them to be able to add their own store. when any lot is published to the marketplace, it should be stored in the db as a public doc. 
+```
+
+### Context Retrieved With This Prompt
+
+- Updated [`firestore.rules`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/firestore.rules) to allow public read (`allow read: if true`) on `surplus_listings`, `construction_sites`, `resellers`, and `material_benchmarks`, and deployed to `surplussight`.
+- Updated [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js):
+  - Removed directory tables from both Contractor and Reseller Dashboards and scoped Dashboard KPIs to the user's own listings, inspections, and orders (displaying `0` when the user has zero listings).
+  - Updated `renderMarketplace()` so Contractors see all verified Resellers (`R001`–`R050` + custom stores) and Resellers see all Construction Sites (`S001`–`S020` + custom sites).
+  - Replaced the DB site dropdown with custom site name/location inputs in Vision AI capture and `openAddListingDrawer()`, added `openAddSiteDrawer()` for contractors and `openAddStoreDrawer()` for resellers, and marked published `surplus_listings` documents with `is_public: true`.
+- Verified `node --check js/app.js` and `verify_app.js`, then committed and pushed to `origin/main`.
+
+
+---
+
+## Prompt 16
+
+- **Timestamp (Local):** `2026-12-02T11:17:41+05:30`
+- **Timestamp (UTC):** `2026-12-02T05:47:41Z`
+- **Open / Referenced Files:**
+  - Active Document: `d:\Experiments\git avalanche 2026 prompathon\Home.html` (cursor line 174)
+  - Other Open Documents: `js/app.js`, `README.md`, `css/app.css`, `3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+  - Uploaded Image: `C:/Users/Salil/.gemini/antigravity/brain/c19a93f1-ed20-4945-994a-bf71ec9a7ede/.user_uploaded/media_1796190440794_932fb5ef.png` (showing `Vision API error (400): model 'Qwen/Qwen2.5-VL-7B-Instruct' is not supported by any provider you have enabled`)
+
+### Verbatim Prompt
+
+```text
+resolve error and make sure any vision model is connected to the product
+```
+
+### Context Retrieved With This Prompt
+
+- Queried `https://router.huggingface.co/v1/models` blindly using `hf token.txt` in memory (without printing or logging the token) and confirmed `Qwen/Qwen2.5-VL-7B-Instruct` is no longer listed on Hugging Face Router, while `Qwen/Qwen3-VL-8B-Instruct`, `Qwen/Qwen3-VL-30B-A3B-Instruct`, `google/gemma-3-12b-it`, and `meta-llama/Llama-4-Scout-17B-16E-Instruct` are live multimodal vision models.
+- Tested live inference on those 4 models via `https://router.huggingface.co/v1/chat/completions`, observing HTTP `402` (*Inference Providers credits exhausted on the HF account*).
+- Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) to default to `Qwen/Qwen3-VL-8B-Instruct`, migrate any cached `localStorage` model selection, and surface a clear HTTP 402 credit message if credits are exhausted.
+- Verified JS syntax (`node --check`) and `verify_app.js`, then committed and pushed to `origin/main`.
+
+
+---
+
+## Prompt 17
+
+- **Timestamp (Local):** `2026-12-02T11:23:05+05:30`
+- **Timestamp (UTC):** `2026-12-02T05:53:05Z`
+- **Open / Referenced Files:**
+  - Other Open Documents: `Home.html`, `README.md`, `js/vision-engine.js`, `firestore.rules`, `js/app.js`
+  - Uploaded Image: `C:/Users/Salil/.gemini/antigravity/brain/c19a93f1-ed20-4945-994a-bf71ec9a7ede/.user_uploaded/media_1796190775498_90217c69.png` (showing HTTP 402 credit exhaustion message)
+
+### Verbatim Prompt
+
+```text
+select only free models
+```
+
+### Context Retrieved With This Prompt
+
+- Probed all **46** multimodal (`image` input) models on `https://router.huggingface.co/v1/chat/completions` blindly using `hf token.txt` in memory.
+- Confirmed **46 / 46** models returned `HTTP 402` (`HTTP 200 models: []`, `Non-402 responses: []`), because the connected Hugging Face account's monthly free Inference Providers credit quota is exhausted.
+- Reported the exact block to the user with instructions to apply a fresh HF token with remaining free monthly quota in **Settings → Optional Personal HF Token Override** (or add credits/PRO on Hugging Face).
