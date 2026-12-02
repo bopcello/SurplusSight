@@ -65,8 +65,6 @@ const state = {
     const valid = SUPPORTED_VISION_MODELS.some((m) => m.id === saved);
     return valid ? saved : SUPPORTED_VISION_MODELS[0].id;
   })(),
-  localHfToken: localStorage.getItem("ss_hf_token_override") || "",
-  localOpenRouterKey: localStorage.getItem("ss_openrouter_key") || "",
   capture: {
     siteId: "S001",
     pileId: "PILE-S001-A",
@@ -156,16 +154,11 @@ function refreshIcons() {
 }
 
 function getEffectiveHfToken() {
-  return state.localHfToken || state.visionConfig?.hf_token || "";
-}
-
-function getEffectiveOpenRouterKey() {
-  return state.localOpenRouterKey || state.visionConfig?.openrouter_key || "";
+  return state.visionConfig?.hf_token || "";
 }
 
 function isVisionConnected() {
-  const provider = getModelProvider(state.selectedModel);
-  return provider === "openrouter" ? Boolean(getEffectiveOpenRouterKey()) : Boolean(getEffectiveHfToken());
+  return Boolean(getEffectiveHfToken());
 }
 
 function openDrawer(title, bodyHtml) {
@@ -789,16 +782,9 @@ function bindContractorDashboardEvents() {
   });
 
   document.getElementById("btn-run-vision")?.addEventListener("click", async () => {
-    const provider = getModelProvider(state.selectedModel);
     const hfToken = getEffectiveHfToken();
-    const openRouterKey = getEffectiveOpenRouterKey();
-    if ((provider === "openrouter" && !openRouterKey) || (provider === "huggingface" && !hfToken)) {
-      showToast(
-        provider === "openrouter"
-          ? "Add your free OpenRouter API key in Settings first."
-          : "Configure Hugging Face token in Settings first.",
-        true
-      );
+    if (!hfToken) {
+      showToast("Vision AI configuration is not available in Cloud Config.", true);
       return;
     }
     const siteName =
@@ -820,8 +806,7 @@ function bindContractorDashboardEvents() {
         siteName,
         pileId: state.capture.pileId,
         modelId: state.selectedModel,
-        hfToken,
-        openRouterKey
+        hfToken
       });
 
       const previousInspection = state.inspections.find((i) => i.pile_id === state.capture.pileId) || null;
@@ -1945,26 +1930,10 @@ function renderSettings() {
           </select>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg-elevated);border:1px solid var(--border-steel);border-radius:var(--radius-sm);">
-          <span>Active Provider Status</span>
-          <span class="badge ${isVisionConnected() ? "badge-emerald" : "badge-amber"}">
-            ${isVisionConnected() ? `Connected (${getModelProvider(state.selectedModel) === "openrouter" ? "OpenRouter" : "HF Router"})` : "Key Required"}
+          <span>Vision AI Status</span>
+          <span class="badge ${cloudTokenPresent ? "badge-emerald" : "badge-amber"}">
+            ${cloudTokenPresent ? "Connected via Cloud Config" : "Unavailable"}
           </span>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="set-openrouter-key">OpenRouter API Key (for openrouter/free &amp; :free models)</label>
-          <div style="display:flex;gap:8px;">
-            <input id="set-openrouter-key" class="input mono" type="password" value="${escapeHtml(state.localOpenRouterKey)}" placeholder="sk-or-v1-..." />
-            <button type="button" id="btn-save-or-key" class="btn btn-sm">Apply</button>
-            <button type="button" id="btn-clear-or-key" class="btn btn-sm">Clear</button>
-          </div>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="set-local-token">Optional Personal HF Token Override ${cloudTokenPresent ? "(Cloud Config Active)" : ""}</label>
-          <div style="display:flex;gap:8px;">
-            <input id="set-local-token" class="input mono" type="password" value="${escapeHtml(state.localHfToken)}" />
-            <button type="button" id="btn-save-local-token" class="btn btn-sm">Apply</button>
-            <button type="button" id="btn-clear-local-token" class="btn btn-sm">Clear</button>
-          </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;">
           <div class="kpi-card" style="padding:10px;"><span class="kpi-label">Sites</span><strong class="mono">${state.sites.length}</strong></div>
@@ -2006,36 +1975,6 @@ function renderSettings() {
     localStorage.setItem("ss_vision_model", state.selectedModel);
     renderSettings();
     showToast("Vision model updated.");
-  });
-
-  document.getElementById("btn-save-or-key")?.addEventListener("click", () => {
-    const val = document.getElementById("set-openrouter-key").value.trim();
-    state.localOpenRouterKey = val;
-    localStorage.setItem("ss_openrouter_key", val);
-    renderSettings();
-    showToast("OpenRouter API key applied.");
-  });
-
-  document.getElementById("btn-clear-or-key")?.addEventListener("click", () => {
-    state.localOpenRouterKey = "";
-    localStorage.removeItem("ss_openrouter_key");
-    renderSettings();
-    showToast("OpenRouter API key cleared.");
-  });
-
-  document.getElementById("btn-save-local-token")?.addEventListener("click", () => {
-    const val = document.getElementById("set-local-token").value.trim();
-    state.localHfToken = val;
-    localStorage.setItem("ss_hf_token_override", val);
-    renderSettings();
-    showToast("Local Vision token applied.");
-  });
-
-  document.getElementById("btn-clear-local-token")?.addEventListener("click", () => {
-    state.localHfToken = "";
-    localStorage.removeItem("ss_hf_token_override");
-    renderSettings();
-    showToast("Local override cleared; using Cloud Config.");
   });
 
   document.getElementById("btn-sync-registry")?.addEventListener("click", async () => {

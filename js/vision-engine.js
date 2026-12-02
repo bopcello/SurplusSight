@@ -5,33 +5,23 @@ export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 export const SUPPORTED_VISION_MODELS = [
   {
-    id: "openrouter/free",
-    label: "OpenRouter Free Router (openrouter/free)",
-    provider: "openrouter"
-  },
-  {
-    id: "google/gemma-4-26b-a4b-it:free",
-    label: "Gemma 4 26B A4B (:free via OpenRouter)",
-    provider: "openrouter"
-  },
-  {
-    id: "google/gemma-4-31b-it:free",
-    label: "Gemma 4 31B (:free via OpenRouter)",
-    provider: "openrouter"
-  },
-  {
-    id: "nvidia/nemotron-3.5-super-vl:free",
-    label: "Nemotron 3.5 Super VL (:free via OpenRouter)",
-    provider: "openrouter"
-  },
-  {
     id: "Qwen/Qwen3-VL-8B-Instruct",
-    label: "Qwen3-VL-8B-Instruct (HF Router)",
+    label: "Qwen3-VL-8B-Instruct (Default)",
     provider: "huggingface"
   },
   {
     id: "Qwen/Qwen3-VL-30B-A3B-Instruct",
-    label: "Qwen3-VL-30B-A3B-Instruct (HF Router)",
+    label: "Qwen3-VL-30B-A3B-Instruct (High Detail)",
+    provider: "huggingface"
+  },
+  {
+    id: "google/gemma-3-12b-it",
+    label: "Gemma-3-12B-IT (Multimodal)",
+    provider: "huggingface"
+  },
+  {
+    id: "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+    label: "Llama-4-Scout-17B-16E-Instruct",
     provider: "huggingface"
   }
 ];
