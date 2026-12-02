@@ -1,1 +1,432 @@
-<!--Build the whole UI here and add as many pages as you like. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SurplusSight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1117;--card:#121a24;--elev:#182230;--line:#243142;--tx:#e6edf3;--mut:#8b9bb0;--em:#10b981;--am:#f59e0b;--sky:#0ea5e9;--red:#ef4444;--r:12px;
+--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100%}
+.side{position:sticky;top:0;height:100vh;background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:18px}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.02em;padding:0 8px}.brand i{color:var(--em);font-style:normal}
+.pill{display:inline-block;border:1px solid var(--em);color:var(--em);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;color:var(--mut);cursor:pointer;font-weight:500}
+.nav button[aria-current=page]{background:var(--elev);color:var(--tx);box-shadow:inset 3px 0 var(--em)}
+.me{margin-top:auto;font-size:13px;color:var(--mut);display:grid;gap:8px;word-break:break-all}
+main{padding:0 28px 40px;max-width:1400px;width:100%}
+.top{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;z-index:5;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-size:22px;letter-spacing:-.02em}h2{font-size:16px;margin-bottom:12px}
+.grid{display:grid;gap:16px}.k4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.kpi b{display:block;font-size:26px;font-family:var(--mono);margin-top:4px}.kpi span{color:var(--mut);font-size:13px}
+.btn{background:var(--em);color:#04120d;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--elev);color:var(--tx);border:1px solid var(--line)}.btn.bad{background:none;color:var(--red);border:1px solid var(--red)}
+.btn:disabled{opacity:.5;cursor:wait}.btn.sm{padding:5px 10px;font-size:13px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:140px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 14px;cursor:pointer;color:var(--mut)}
+.chip[aria-pressed=true]{border-color:var(--em);color:var(--em);background:#10b9811a}
+.tag{border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--elev)}
+.t-em{color:var(--em)}.t-am{color:var(--am)}.t-sky{color:var(--sky)}.t-red{color:var(--red)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:500;padding:8px;border-bottom:1px solid var(--line)}td{padding:8px;border-bottom:1px solid var(--line)}
+.sub{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.empty{color:var(--mut);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+.err{color:var(--red);font-size:14px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmp img{width:100%;border-radius:8px;background:var(--elev);aspect-ratio:4/3;object-fit:cover}
+.bar{height:8px;background:var(--elev);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--em)}
+.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}
+.ov.dr{place-items:stretch end;padding:0}.ov.dr .modal{border-radius:0;max-width:440px;width:100%;height:100%}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;width:100%;max-width:560px;max-height:92vh;overflow:auto;display:grid;gap:14px}
+.role{background:var(--elev);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-align:left;cursor:pointer}.role:hover{border-color:var(--em)}.role b{display:block;margin-bottom:4px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--elev);border:1px solid var(--em);padding:10px 18px;border-radius:8px;z-index:60}
+.bot{display:none}
+@media(max-width:1023px){
+.shell{grid-template-columns:1fr}.side{display:none}main{padding:0 16px 96px}
+.bot{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0);z-index:20}
+.bot button{background:none;border:0;padding:14px 4px;color:var(--mut);font-size:12px;font-weight:600}.bot button[aria-current=page]{color:var(--em)}
+.k4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell" id="app" hidden>
+  <aside class="side">
+    <div class="brand">Surplus<i>Sight</i></div>
+    <div><span class="pill" id="rolePill"></span></div>
+    <nav class="nav" id="sideNav" aria-label="Main"></nav>
+    <div class="me"><span id="meMail"></span><button class="btn alt sm" data-act="signout">Sign out</button></div>
+  </aside>
+  <main>
+    <header class="top"><h1 id="title"></h1><span class="tag" id="zone"></span></header>
+    <div id="view" aria-live="polite"></div>
+  </main>
+</div>
+<nav class="bot" id="botNav" aria-label="Main" hidden></nav>
+<div id="boot" style="padding:40px;color:var(--mut)">Loading SurplusSight…</div>
+<div id="layer"></div>
+
+<script type="module">
+/* ---------- local data layer: everything is stored in this browser (localStorage) ---------- */
+const SITES=[["Shree Heights Phase 2","Tilakwadi","Residential","Ongoing","R. Patil"],["Udyam Logistics Hub","Udyambag","Industrial","Ongoing","S. Naik"],["Camp Business Tower","Camp","Commercial","Ongoing","A. Shaikh"],["Kakti Row Houses","Kakti","Residential","Completed","M. Desai"],["Hindwadi Mall Annex","Hindwadi","Commercial","On Hold","V. Kulkarni"],["Vadgaon Apartments","Vadgaon","Residential","Ongoing","P. Joshi"],["Shahapur Clinic Block","Shahapur","Commercial","Completed","N. Hegde"],["Tilakwadi Villas","Tilakwadi","Residential","Ongoing","K. Gouda"],["Udyambag Fabrication Shed","Udyambag","Industrial","Ongoing","T. Bhosale"],["Camp School Wing","Camp","Commercial","On Hold","D. Mane"],["Kakti Warehouse","Kakti","Industrial","Completed","S. Pawar"],["Hindwadi Duplexes","Hindwadi","Residential","Ongoing","L. Chougule"],["Vadgaon Cold Store","Vadgaon","Industrial","Ongoing","B. Karekar"],["Shahapur Heights","Shahapur","Residential","On Hold","G. Sutar"],["Camp Retail Arcade","Camp","Commercial","Ongoing","H. Mulla"]];
+const RES=[["Belagavi Steel Traders","Udyambag","Steel",62,"kg","New, Used",1,1,1,"6 months",4.6],["Hindwadi Iron Mart","Hindwadi","Steel",58,"kg","Used",1,0,1,"None",4.1],["Camp Brick Works","Camp","Bricks",9,"piece","New, Used",1,0,1,"None",4.3],["Kakti Bricks and Blocks","Kakti","Bricks",8,"piece","New",0,0,0,"None",3.9],["Tilakwadi Timber Yard","Tilakwadi","Wood",1450,"cu ft","New, Used",1,1,1,"3 months",4.5],["Shahapur Wood House","Shahapur","Wood",1380,"cu ft","Used",0,0,0,"None",3.8],["Vadgaon Tile Studio","Vadgaon","Tiles",42,"sq ft","New",1,1,1,"12 months",4.7],["Kangrali Tile Depot","Kangrali","Tiles",36,"sq ft","New, Used",1,0,1,"None",4.0],["Shahunagar Cement Agency","Shahunagar","Cement",395,"bag","New",1,1,1,"None",4.4],["Industrial Area Cement Hub","Industrial Area","Cement",388,"bag","New",1,0,1,"None",4.2],["Udyambag Metal Yard","Udyambag","Steel",60,"kg","New, Used",0,0,1,"None",4.0],["Camp Building Supplies","Camp","Cement",392,"bag","New",1,1,1,"None",4.6],["Kakti Tile Traders","Kakti","Tiles",39,"sq ft","Used",0,0,0,"None",3.7],["Hindwadi Brick Depot","Hindwadi","Bricks",9,"piece","New, Used",1,1,0,"None",4.1],["Tilakwadi Wood Salvage","Tilakwadi","Wood",1320,"cu ft","Used",1,0,0,"None",3.9]];
+const pad=(n,w)=>String(n).padStart(w,"0");
+const day=d=>"2026-11-"+pad(d,2)+"T10:00:00.000Z";
+const sites=SITES.map((x,i)=>{const id="S"+pad(i+1,3);return{_id:id,site_id:id,site_name:x[0],location:x[1],project_type:x[2],site_status:x[3],supervisor:x[4],contact:"+91 90000 000"+pad(i+1,2)}});
+const resellers=RES.map((x,i)=>{const id="R"+pad(i+1,3);return{_id:id,reseller_id:id,business_name:x[0],location:x[1],commodity:x[2],price_per_unit:"₹"+x[3]+"/"+x[4],price_numeric:x[3],unit_label:x[4],condition_accepted:x[5],delivery:!!x[6],emi:!!x[7],gst:!!x[8],warranty:x[9],rating:x[10]}});
+const site=id=>sites.find(s=>s.site_id===id);
+const insp=(id,pile,sid,vol,prev,trend,cls,d,uid)=>({_id:id,inspection_id:id,pile_id:pile,site_id:sid,site_name:site(sid).site_name,captured_at:day(d),model_id:"Qwen/Qwen2.5-VL-7B-Instruct",image_data_url:"",detected_piles:[],total_volume_index:vol,previous_volume_index:prev,delta_pct:prev==null?null:Math.round((vol-prev)/prev*1000)/10,temporal_trend:trend,classification:cls,analyst_uid:uid});
+const lot=(id,sid,m,q,u,c,nw,ask,st,pile,ii,owner,d)=>{const s=site(sid),l=`${s.site_name}, ${s.location}`;return{_id:id,listing_id:id,owner_uid:owner,site_id:sid,site_name:s.site_name,location:s.location,material_type:m,quantity:q,unit:u,condition:c,estimated_new_price_inr:nw,asking_price_inr:ask,status:st,pile_id:pile,latest_inspection_id:ii,multilingual:{en:`${q} ${u} of ${m} available at ${l}.`,hi:`${l} पर ${m} उपलब्ध: ${q} ${u}।`,kn:`${l} ನಲ್ಲಿ ${m} ಲಭ್ಯ: ${q} ${u}.`},created_at:day(d)}};
+const ord=(id,lid,sid,m,q,p,buy,sell,st)=>({_id:id,order_id:id,listing_id:lid,site_id:sid,site_name:site(sid).site_name,reseller_id:"Local yard",buyer_uid:buy,seller_uid:sell,material_type:m,quantity_requested:q,offer_price_inr:p,delivery_required:true,status:st,created_at:day(16)});
+const SEED={users:null,construction_sites:sites,resellers,
+ surplus_listings:[lot("L1","S001","Steel",1800,"kg","Used",126000,81000,"Active Surplus","P-S001-1","I2","local",12),lot("L2","S003","Tiles",650,"sq ft","New",27000,19500,"Active Surplus","P-S003-1","I6","local",20),lot("L3","S001","Bricks",4000,"piece","Used",36000,22000,"Reserved","P-S001-1","I2","local",13),lot("L4","S006","Cement",120,"bag","New",47000,38000,"Active Surplus","P-S006-1","I7","other",9),lot("L5","S008","Wood",90,"cu ft","Used",130000,92000,"Active Surplus","P-S008-1","I8","other",11),lot("L6","S006","Steel",900,"kg","New",56000,48000,"Active Surplus",null,null,"other",14)],
+ pile_inspections:[insp("I1","P-S001-1","S001",72,null,"Initial Baseline","Surplus Pile",3,"local"),insp("I2","P-S001-1","S001",71,72,"Static","Surplus Pile",12,"local"),insp("I3","P-S002-1","S002",60,null,"Initial Baseline","Surplus Pile",5,"local"),insp("I4","P-S002-1","S002",44,60,"Shrinking","Supplies Pile",15,"local"),insp("I5","P-S003-1","S003",35,null,"Initial Baseline","Surplus Pile",8,"local"),insp("I6","P-S003-1","S003",41,35,"Growing","Surplus Pile",20,"local"),insp("I7","P-S006-1","S006",50,null,"Initial Baseline","Surplus Pile",9,"other"),insp("I8","P-S008-1","S008",64,null,"Initial Baseline","Surplus Pile",11,"other")],
+ orders:[ord("O1","L4","S006","Cement",100,34000,"local","other","Confirmed"),ord("O2","L5","S008","Wood",60,58000,"local","other","Completed"),ord("O3","L1","S001","Steel",1000,45000,"other","local","Requested"),ord("O4","L2","S003","Tiles",300,9000,"other","local","Confirmed")]};
+let DB;try{DB=JSON.parse(localStorage.getItem("ss_db"))}catch{DB=null}
+if(!DB)DB=JSON.parse(JSON.stringify(SEED));
+const persist=()=>{try{localStorage.setItem("ss_db",JSON.stringify(DB))}catch{}};persist();
+const db=null,serverTimestamp=()=>new Date().toISOString();
+const collection=(_,n)=>n,doc=(_,c,i)=>({c,i});
+async function addDoc(c,o){const id=c[0].toUpperCase()+Date.now()+Math.random().toString(36).slice(2,5);DB[c].push({_id:id,...o});persist();return{id}}
+async function updateDoc(r,p){const x=DB[r.c].find(y=>y._id===r.i);if(x)Object.assign(x,p);persist()}
+async function setDoc(r,d){if(r.c==="users")DB.users={...(DB.users||{}),...d};persist()}
+async function getDoc(r){const d=r.c==="users"?DB.users:null;return{exists:()=>!!d,data:()=>d}}
+
+const TABS=["Dashboard","My Listings","Marketplace","Settings"];
+const MATS=["Steel","Bricks","Wood","Tiles","Cement"];
+const ZONES=["Tilakwadi","Udyambag","Camp","Kakti","Hindwadi","Vadgaon","Shahapur","Kangrali","Shahunagar","Industrial Area"];
+const MODELS=["Qwen/Qwen2.5-VL-7B-Instruct","meta-llama/Llama-3.2-11B-Vision-Instruct","Qwen/Qwen2.5-VL-32B-Instruct"];
+const S={user:null,p:{},tab:0,sub:0,sites:[],resellers:[],listings:[],insp:[],orders:[],cfgToken:"",lang:{},pending:null,leaving:false,f:{q:"",mat:"All",cond:"All",sort:"new",sq:"",ss:"All",rq:"",rm:"All"}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const role=()=>S.p.active_role||"contractor";
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+const ownL=()=>S.listings.filter(l=>l.owner_uid===S.user.uid);
+
+/* ---------- data ---------- */
+const all=async n=>(DB[n]||[]).map(x=>({...x}));
+async function load(){
+  const [a,b,c,d,e]=await Promise.all(["construction_sites","resellers","surplus_listings","pile_inspections","orders"].map(n=>all(n).catch(()=>[])));
+  S.sites=a.sort((x,y)=>x.site_id>y.site_id?1:-1);S.resellers=b.sort((x,y)=>x.reseller_id>y.reseller_id?1:-1);
+  S.listings=c;S.insp=d;S.orders=e;
+  try{const t=await getDoc(doc(db,"app_config","vision"));S.cfgToken=t.exists()?t.data().hf_token||"":""}catch{}
+}
+async function saveProfile(patch){S.p={...S.p,...patch};await setDoc(doc(db,"users",S.user.uid),{...patch,updated_at:serverTimestamp()},{merge:true})}
+
+/* ---------- boot ---------- */
+(async()=>{
+  S.user={uid:"local",email:"Local workspace"};S.p=DB.users||{};
+  await load();$("#boot").remove();
+  if(!S.p.active_role)return roleModal();
+  if(!S.p.onboarding_completed)return surveyModal(S.p.active_role);
+  shell();
+})();
+
+/* ---------- modals ---------- */
+function modal(html,{drawer=false,dismiss=true}={}){
+  const l=$("#layer");l.innerHTML=`<div class="ov ${drawer?"dr":""}"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">${html}</div></div>`;
+  const m=l.querySelector(".modal");m.querySelector("input,select,button")?.focus();
+  l.onkeydown=e=>{if(e.key==="Escape"&&dismiss)close()};
+  l.querySelector(".ov").onclick=e=>{if(e.target.classList.contains("ov")&&dismiss)close()};
+}
+const close=()=>{$("#layer").innerHTML=""};
+function roleModal(){
+  modal(`<h2 id="mt" style="font-size:20px">How will you use SurplusSight?</h2>
+  <button class="role" data-act="pick" data-v="contractor"><b>Contractor</b>Site operations, Vision AI pile inspection, surplus detection, and lot publishing.</button>
+  <button class="role" data-act="pick" data-v="reseller"><b>Reseller</b>Hyperlocal surplus sourcing, rate benchmarking, margin calculation, and pickup orders.</button>`,{dismiss:false});
+}
+function chips(name,opts,sel=[]){return `<div class="chips" data-chips="${name}">${opts.map(o=>`<button type="button" class="chip" aria-pressed="${sel.includes(o)}">${o}</button>`).join("")}</div>`}
+function surveyFields(r,sp={}){
+  const zones=r==="contractor"?[...new Set([...S.sites.map(s=>s.location),"Tilakwadi","Udyambag","Camp","Kakti","Hindwadi","Vadgoan","Shahapur"])].filter(Boolean):ZONES;
+  const z=`<label>Primary operating zone<select name="zone">${zones.map(o=>`<option ${sp.zone===o?"selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
+  if(r==="contractor")return `<label>Contracting firm name<input name="name" required value="${esc(sp.name)}"></label>${z}
+   <label>Primary project type</label>${chips("ptype",["Residential","Commercial","Industrial","All Types"],[sp.ptype||"All Types"])}
+   <label>Materials commonly left over</label>${chips("mats",["Steel","Bricks","Wood","Tiles","Cement","Glass & Pipes"],sp.mats||[])}`;
+  const cap=sp.caps||[];
+  return `<label>Business or yard name<input name="name" required value="${esc(sp.name)}"></label>${z}
+   <label>Commodities purchased</label>${chips("mats",MATS,sp.mats||[])}
+   <label>Yard capabilities</label>${chips("caps",["Delivery / Pickup Fleet","GST Invoicing","EMI / Credit","Accepts Used Stock"],cap)}`;
+}
+function readSurvey(root){
+  const o={name:root.querySelector("[name=name]").value.trim(),zone:root.querySelector("[name=zone]").value};
+  root.querySelectorAll("[data-chips]").forEach(g=>{const v=[...g.querySelectorAll("[aria-pressed=true]")].map(b=>b.textContent);o[g.dataset.chips]=g.dataset.chips==="ptype"?v[0]||"All Types":v});
+  return o;
+}
+function surveyModal(r){
+  modal(`<h2 id="mt" style="font-size:20px">${r==="contractor"?"Set up your contracting profile":"Set up your yard profile"}</h2><form id="sf" style="display:grid;gap:14px">${surveyFields(r)}<button class="btn" type="submit">Save and continue</button></form>`,{dismiss:false});
+  $("#sf").onsubmit=async e=>{e.preventDefault();const sp=readSurvey(e.target);
+    try{await saveProfile({active_role:r,survey_profile:sp,onboarding_completed:true,[`profile_${r}`]:sp});close();shell()}catch{toast("Could not save. Try again.")}};
+}
+
+/* ---------- shell ---------- */
+function shell(){
+  $("#app").hidden=false;$("#botNav").hidden=false;
+  $("#rolePill").textContent=role()==="contractor"?"Contractor":"Reseller";
+  $("#meMail").textContent=S.user.email||"Signed in";
+  const nav=TABS.map((t,i)=>`<button data-act="tab" data-i="${i}" ${i===S.tab?'aria-current="page"':""}>${t}</button>`).join("");
+  $("#sideNav").innerHTML=nav;$("#botNav").innerHTML=nav;
+  $("#title").textContent=TABS[S.tab];
+  $("#zone").textContent=S.p.survey_profile?.zone||"All zones";
+  $("#view").innerHTML=[dash,listings,market,settings][S.tab]();
+}
+const R=()=>shell();
+
+/* ---------- tab 1: dashboard ---------- */
+const latestByPile=()=>{const m={};S.insp.forEach(i=>{if(!m[i.pile_id]||i.captured_at>m[i.pile_id].captured_at)m[i.pile_id]=i});return Object.values(m)};
+const kpi=(l,v)=>`<div class="card kpi"><span>${l}</span><b>${v}</b></div>`;
+function dash(){return role()==="contractor"?dashC():dashR()}
+function dashC(){
+  const lp=latestByPile(),sur=lp.filter(i=>i.classification==="Surplus Pile").length,sup=lp.length-sur;
+  const val=ownL().filter(l=>l.status==="Active Surplus").reduce((a,l)=>a+Number(l.asking_price_inr||0),0);
+  return `<div class="grid k4">${kpi("Active sites",S.sites.filter(s=>s.site_status==="Ongoing").length)}${kpi("Surplus piles flagged",sur)}${kpi("Supplies piles (suppressed)",sup)}${kpi("Recoverable value",inr(val))}</div>
+  <div class="card" style="margin-top:16px"><h2>Vision AI pile inspector</h2>
+   <div class="row"><label>Site<select id="vSite">${S.sites.map(s=>`<option value="${esc(s.site_id)}">${esc(s.site_id)} · ${esc(s.site_name)}</option>`).join("")}</select></label>
+   <label>Pile ID (new ID starts a baseline)<input id="vPile" list="pl" value="P-${S.sites[0]?.site_id||"S001"}-1"><datalist id="pl">${[...new Set(S.insp.map(i=>i.pile_id))].map(p=>`<option value="${esc(p)}">`).join("")}</datalist></label>
+   <label>Photo<input id="vFile" type="file" accept="image/*" capture="environment"></label></div>
+   <div class="row" style="margin-top:12px"><label style="display:flex;align-items:center;gap:8px;flex:0"><input type="checkbox" id="vBlur" style="width:auto"> Blur image edges</label><button class="btn" data-act="analyze" id="vGo" style="flex:0">Analyze pile</button></div>
+   <div id="vOut" style="margin-top:14px"></div></div>
+  <div class="card" style="margin-top:16px"><h2>Construction sites</h2><div class="row"><label>Search<input id="sq" aria-label="Search sites" value="${esc(S.f.sq)}"></label>
+   <label>Status<select id="ss">${["All","Ongoing","On Hold","Completed"].map(o=>`<option ${S.f.ss===o?"selected":""}>${o}</option>`).join("")}</select></label></div>
+   <div class="tbl" id="sites">${sitesTbl()}</div></div>`;
+}
+function sitesTbl(){
+  const q=S.f.sq.toLowerCase(),r=S.sites.filter(s=>(S.f.ss==="All"||s.site_status===S.f.ss)&&(!q||JSON.stringify(s).toLowerCase().includes(q)));
+  if(!r.length)return `<div class="empty">No sites match these filters.</div>`;
+  return `<table><thead><tr><th>ID</th><th>Site</th><th>Type</th><th>Status</th><th>Supervisor</th><th>Contact</th></tr></thead><tbody>${r.map(s=>`<tr><td class="num">${esc(s.site_id)}</td><td>${esc(s.site_name)}<br><small style="color:var(--mut)">${esc(s.location)}</small></td><td>${esc(s.project_type)}</td><td>${esc(s.site_status)}</td><td>${esc(s.supervisor)}</td><td class="num">${esc(s.contact)}</td></tr>`).join("")}</tbody></table>`;
+}
+function dashR(){
+  const mine=S.p.survey_profile?.mats||[];
+  const matched=S.listings.filter(l=>l.status==="Active Surplus"&&(!mine.length||mine.includes(l.material_type))).length;
+  const act=S.orders.filter(o=>o.buyer_uid===S.user.uid&&["Requested","Confirmed","Dispatched"].includes(o.status)).length;
+  const bm=avgRate(mine[0]||"Steel");
+  return `<div class="grid k4">${kpi("Matched surplus lots",matched)}${kpi("Active procurement orders",act)}${kpi("Avg. market benchmark",bm?inr(bm):"—")}${kpi("Margin opportunity",inr(margin()))}</div>
+  <div class="card" style="margin-top:16px"><h2>Sourcing and margin calculator</h2><div class="row">
+   <label>Commodity<select id="mC">${MATS.map(m=>`<option>${m}</option>`).join("")}</select></label>
+   <label>Lot asking rate (₹ per unit)<input id="mA" type="number" min="0"></label>
+   <label>Pickup / delivery (₹ per unit)<input id="mL" type="number" min="0" value="0"></label></div>
+   <p id="mOut" class="num" style="margin-top:12px;color:var(--mut)">Enter an asking rate to see your net margin per unit.</p></div>
+  <div class="card" style="margin-top:16px"><h2>Reseller network</h2><div class="row"><label>Search<input id="rq" aria-label="Search resellers" value="${esc(S.f.rq)}"></label>
+   <label>Commodity<select id="rm">${["All",...MATS].map(o=>`<option ${S.f.rm===o?"selected":""}>${o}</option>`).join("")}</select></label></div>
+   <div class="tbl" id="rs">${resTbl()}</div></div>`;
+}
+const avgRate=c=>{const r=S.resellers.filter(x=>(x.commodity||"").toLowerCase().includes(c.toLowerCase())&&x.price_numeric);return r.length?Math.round(r.reduce((a,x)=>a+Number(x.price_numeric),0)/r.length):0};
+function margin(){return S.listings.filter(l=>l.status==="Active Surplus").reduce((a,l)=>{const b=avgRate(l.material_type)*Number(l.quantity||0);return a+Math.max(0,b-Number(l.asking_price_inr||0))},0)}
+function resTbl(){
+  const q=S.f.rq.toLowerCase(),r=S.resellers.filter(x=>(S.f.rm==="All"||(x.commodity||"").includes(S.f.rm))&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+  if(!r.length)return `<div class="empty">No resellers match these filters.</div>`;
+  const y=b=>b?"Yes":"No";
+  return `<table><thead><tr><th>ID</th><th>Business</th><th>Commodity</th><th>Rate</th><th>Delivery</th><th>EMI</th><th>GST</th><th>Rating</th></tr></thead><tbody>${r.map(x=>`<tr><td class="num">${esc(x.reseller_id)}</td><td>${esc(x.business_name)}<br><small style="color:var(--mut)">${esc(x.location)}</small></td><td>${esc(x.commodity)}</td><td class="num">${esc(x.price_per_unit)}</td><td>${y(x.delivery)}</td><td>${y(x.emi)}</td><td>${y(x.gst)}</td><td class="num">${esc(x.rating)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+/* ---------- vision engine ---------- */
+function compress(file,blur){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{
+  const k=Math.min(1,1024/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);
+  if(blur){const b=Math.round(w*.12);[[0,b],[w-b,b]].forEach(([sx,sw])=>{x.save();x.beginPath();x.rect(sx,0,sw,h);x.clip();x.filter="blur(10px)";x.drawImage(img,0,0,w,h);x.restore()})}
+  res(c.toDataURL("image/jpeg",.82));URL.revokeObjectURL(img.src)};img.onerror=()=>rej(new Error("That file is not a readable image."));img.src=URL.createObjectURL(file)})}
+const PROMPT=`You are a construction-site material analyst. Inspect the photo and return ONLY JSON: {"piles":[{"pile_label":"","material_category":"Steel|Bricks|Wood|Tiles|Cement|Other","estimated_quantity":0,"unit":"","coverage_area_pct":0,"height_tier":"low|medium|high","volume_index":0,"condition":"New|Used","confidence_pct":0,"observations":""}],"overall_volume_index":0,"site_notes":""}. volume_index is 0-100.`;
+async function vlm(dataUrl){
+  const tok=localStorage.getItem("ss_hf_token")||S.cfgToken;if(!tok)throw new Error("Vision AI is not connected. Add a token in Settings.");
+  const r=await fetch("https://router.huggingface.co/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},
+   body:JSON.stringify({model:localStorage.getItem("ss_model")||MODELS[0],max_tokens:900,temperature:.1,messages:[{role:"user",content:[{type:"text",text:PROMPT},{type:"image_url",image_url:{url:dataUrl}}]}]})});
+  if(!r.ok)throw new Error("Vision AI request failed ("+r.status+"). Try again shortly.");
+  const t=(await r.json()).choices?.[0]?.message?.content||"",m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error("Vision AI returned an unreadable result.");
+  return JSON.parse(m[0]);
+}
+function classify(prev,cur){
+  if(prev==null||prev<=0)return{d:null,trend:"Initial Baseline",cls:"Surplus Pile"};
+  const d=(cur-prev)/prev*100;
+  return d<=-8?{d,trend:"Shrinking",cls:"Supplies Pile"}:d>=8?{d,trend:"Growing",cls:"Surplus Pile"}:{d,trend:"Static",cls:"Surplus Pile"};
+}
+async function analyze(){
+  const f=$("#vFile").files[0],out=$("#vOut"),btn=$("#vGo");
+  if(!f){out.innerHTML='<p class="err">Choose a photo of the pile first.</p>';return}
+  btn.disabled=true;out.textContent="Analyzing photo…";
+  try{
+    const img=await compress(f,$("#vBlur").checked),res=await vlm(img),site=S.sites.find(s=>s.site_id===$("#vSite").value),pile=$("#vPile").value.trim();
+    const hist=S.insp.filter(i=>i.pile_id===pile).sort((a,b)=>a.captured_at>b.captured_at?-1:1),prev=hist[0];
+    const cur=Number(res.overall_volume_index)||0,c=classify(prev?.total_volume_index,cur);
+    S.pending={img,res,site,pile,prev,cur,...c};
+    const tc=c.trend==="Shrinking"?"t-sky":c.trend==="Growing"?"t-am":"t-em";
+    out.innerHTML=`<div class="cmp"><div>${prev?.image_data_url?`<img alt="Previous inspection" src="${esc(prev.image_data_url)}">`:'<div class="empty">No earlier photo. This sets the baseline.</div>'}<small>Previous · <span class="num">${prev?prev.total_volume_index:"—"}</span></small></div>
+     <div><img alt="Current inspection" src="${esc(img)}"><small>Current · <span class="num">${cur}</span></small></div></div>
+     <p style="margin:12px 0"><span class="tag ${tc}">${c.trend}${c.d==null?"":` · <span class="num">${c.d.toFixed(1)}%</span>`}</span> <span class="tag">${c.cls}</span></p>
+     <div class="bar"><i style="width:${Math.min(100,cur)}%"></i></div>
+     <div class="tbl"><table><thead><tr><th>Pile</th><th>Material</th><th>Qty</th><th>Condition</th><th>Confidence</th></tr></thead><tbody>${(res.piles||[]).map(p=>`<tr><td>${esc(p.pile_label)}</td><td>${esc(p.material_category)}</td><td class="num">${esc(p.estimated_quantity)} ${esc(p.unit)}</td><td>${esc(p.condition)}</td><td class="num">${esc(p.confidence_pct)}%</td></tr>`).join("")}</tbody></table></div>
+     <p style="margin:10px 0;color:var(--mut)">${esc(res.site_notes)}</p>
+     <button class="btn" data-act="publish">${c.cls==="Surplus Pile"?"Confirm and publish to Marketplace":"Save inspection"}</button>`;
+  }catch(e){out.innerHTML=`<p class="err">${esc(e.message)}</p>`}
+  btn.disabled=false;
+}
+async function publish(){
+  const p=S.pending;if(!p)return;
+  try{
+    const first=(p.res.piles||[])[0]||{};
+    const insp={inspection_id:"I"+Date.now(),pile_id:p.pile,site_id:p.site.site_id,site_name:p.site.site_name,captured_at:new Date().toISOString(),model_id:localStorage.getItem("ss_model")||MODELS[0],image_data_url:p.img,detected_piles:p.res.piles||[],total_volume_index:p.cur,previous_volume_index:p.prev?.total_volume_index??null,delta_pct:p.d,temporal_trend:p.trend,classification:p.cls,analyst_uid:S.user.uid};
+    const ref=await addDoc(collection(db,"pile_inspections"),insp);S.insp.push({_id:ref.id,...insp});
+    if(p.cls==="Surplus Pile"){
+      const m=first.material_category||"Steel",q=first.estimated_quantity||0,u=first.unit||"units",st=`${p.site.site_name}, ${p.site.location}`;
+      const L={listing_id:"L"+Date.now(),owner_uid:S.user.uid,site_id:p.site.site_id,site_name:p.site.site_name,location:p.site.location,material_type:m,quantity:q,unit:u,condition:first.condition||"Used",estimated_new_price_inr:0,asking_price_inr:0,status:"Active Surplus",pile_id:p.pile,latest_inspection_id:ref.id,
+        multilingual:{en:`${q} ${u} of ${m} available at ${st}.`,hi:`${st} पर ${m} उपलब्ध: ${q} ${u}।`,kn:`${st} ನಲ್ಲಿ ${m} ಲಭ್ಯ: ${q} ${u}.`},created_at:new Date().toISOString()};
+      const lr=await addDoc(collection(db,"surplus_listings"),L);S.listings.push({_id:lr.id,...L});
+    }
+    S.pending=null;toast(p.cls==="Surplus Pile"?"Published to Marketplace":"Inspection saved");R();
+  }catch{toast("Could not save. Try again.")}
+}
+
+/* ---------- tab 2: my listings ---------- */
+function listings(){
+  const subs=role()==="contractor"?["Surplus lots","Pile history","Incoming offers"]:["My orders","Acquired inventory"];
+  if(S.sub>=subs.length)S.sub=0;
+  const bar=`<div class="sub">${subs.map((s,i)=>`<button class="chip" aria-pressed="${i===S.sub}" data-act="sub" data-i="${i}">${s}</button>`).join("")}</div>`;
+  const empty=t=>`<div class="empty">${t}</div>`;
+  if(role()==="contractor"){
+    if(S.sub===0){const l=ownL();return bar+(l.length?`<div class="grid g3">${l.map(card).join("")}</div>`:empty("No lots yet. Inspect a pile on the Dashboard to publish your first lot."))}
+    if(S.sub===1){const g={};S.insp.filter(i=>i.analyst_uid===S.user.uid).sort((a,b)=>a.captured_at>b.captured_at?1:-1).forEach(i=>(g[i.pile_id]??=[]).push(i));
+      return bar+(Object.keys(g).length?Object.entries(g).map(([k,v])=>`<div class="card" style="margin-bottom:12px"><b>${esc(k)}</b> <small style="color:var(--mut)">${esc(v[0].site_name)}</small><p class="num" style="margin:8px 0">${v.map((i,n)=>`T${n}: ${i.total_volume_index}`).join(" → ")}</p><span class="tag">${esc(v.at(-1).classification)}</span> <span class="tag">${esc(v.at(-1).temporal_trend)}</span></div>`).join(""):empty("No inspections yet."))}
+    const o=S.orders.filter(x=>x.seller_uid===S.user.uid);
+    return bar+(o.length?o.map(x=>`<div class="card" style="margin-bottom:12px"><b>${esc(x.material_type)}</b> · <span class="num">${esc(x.quantity_requested)}</span> for <span class="num">${inr(x.offer_price_inr)}</span> <span class="tag">${esc(x.status)}</span>
+      <div class="row" style="margin-top:10px">${x.status==="Requested"?`<button class="btn sm" data-act="ostat" data-id="${x._id}" data-v="Confirmed">Accept</button>`:""}${x.status==="Confirmed"?`<button class="btn sm" data-act="ostat" data-id="${x._id}" data-v="Dispatched">Schedule pickup</button>`:""}${x.status==="Requested"?`<button class="btn bad sm" data-act="ostat" data-id="${x._id}" data-v="Declined">Decline</button>`:""}</div></div>`).join(""):empty("No offers on your lots yet."))}
+  const mine=S.orders.filter(x=>x.buyer_uid===S.user.uid);
+  const rows=S.sub===0?mine:mine.filter(x=>x.status==="Completed");
+  return bar+(rows.length?rows.map(x=>`<div class="card" style="margin-bottom:12px"><b>${esc(x.material_type)}</b> · <span class="num">${esc(x.quantity_requested)}</span> at <span class="num">${inr(x.offer_price_inr)}</span> <span class="tag">${esc(x.status)}</span><p style="color:var(--mut);margin-top:6px">${esc(x.site_name||x.site_id)}</p></div>`).join(""):empty(S.sub===0?"No orders yet. Place an offer from the Marketplace.":"Nothing acquired yet."));
+}
+function card(l){
+  const lg=S.lang[l._id]||S.p.language||"en",own=l.owner_uid===S.user.uid,ver=S.insp.find(i=>i._id===l.latest_inspection_id);
+  return `<div class="card" style="display:grid;gap:10px"><div><span class="tag t-em">${esc(l.material_type)}</span> <span class="tag">${esc(l.condition)}</span> <span class="tag">${esc(l.status)}</span></div>
+  <div class="num" style="font-size:18px">${esc(l.quantity)} ${esc(l.unit)}</div><div>${esc(l.site_name)}<br><small style="color:var(--mut)">${esc(l.location)}</small></div>
+  <div class="num">${l.asking_price_inr?inr(l.asking_price_inr):"Price on request"}${l.estimated_new_price_inr?` <small style="color:var(--mut)">new ${inr(l.estimated_new_price_inr)}</small>`:""}</div>
+  ${ver?`<span class="tag t-sky">Vision verified · ${esc(ver.temporal_trend)}</span>`:""}
+  <p lang="${lg}" style="color:var(--mut)">${esc(l.multilingual?.[lg]||l.multilingual?.en)}</p>
+  <div class="chips">${["en","hi","kn"].map(c=>`<button class="chip" aria-pressed="${c===lg}" data-act="lang" data-id="${l._id}" data-v="${c}">${c.toUpperCase()}</button>`).join("")}</div>
+  ${role()==="reseller"?`<button class="btn" data-act="offer" data-id="${l._id}">Place offer / request pickup</button>`:own?`<button class="btn alt" data-act="manage" data-id="${l._id}">Manage lot</button>`:""}</div>`;
+}
+
+/* ---------- tab 3: marketplace ---------- */
+function mkGrid(){
+  const f=S.f,q=f.q.toLowerCase();
+  let r=S.listings.filter(l=>l.status!=="Sold"&&(f.mat==="All"||l.material_type===f.mat)&&(f.cond==="All"||l.condition===f.cond)&&(!q||JSON.stringify(l).toLowerCase().includes(q)));
+  r.sort(f.sort==="price"?(a,b)=>a.asking_price_inr-b.asking_price_inr:f.sort==="qty"?(a,b)=>b.quantity-a.quantity:(a,b)=>a.created_at<b.created_at?1:-1);
+  return r.length?`<div class="grid g3">${r.map(card).join("")}</div>`:`<div class="empty">No lots match. Clear a filter or check back soon.</div>`;
+}
+function market(){
+  const f=S.f;
+  return `<div class="card" style="margin-bottom:16px"><div class="row"><label>Search<input id="mq" aria-label="Search lots" value="${esc(f.q)}"></label>
+   <label>Condition<select id="mcond">${["All","New","Used"].map(o=>`<option ${f.cond===o?"selected":""}>${o}</option>`).join("")}</select></label>
+   <label>Sort<select id="msort"><option value="new">Newest</option><option value="price" ${f.sort==="price"?"selected":""}>Lowest price</option><option value="qty" ${f.sort==="qty"?"selected":""}>Highest quantity</option></select></label>
+   ${role()==="contractor"?`<button class="btn" data-act="addlot" style="flex:0;white-space:nowrap">Add surplus lot</button>`:""}</div>
+   <div class="chips" style="margin-top:12px">${["All",...MATS].map(m=>`<button class="chip" aria-pressed="${f.mat===m}" data-act="mat" data-v="${m}">${m}</button>`).join("")}</div></div>
+   <div id="mk">${mkGrid()}</div>`;
+}
+function matchedRes(m){
+  const r=S.resellers.filter(x=>(x.commodity||"").includes(m)).sort((a,b)=>b.rating-a.rating).slice(0,3);
+  return r.length?`<h2>Matched resellers</h2>${r.map(x=>`<div class="card" style="margin-bottom:8px"><b>${esc(x.business_name)}</b> <span class="num">★ ${esc(x.rating)}</span><br><small style="color:var(--mut)">${esc(x.location)} · ${x.delivery?"Delivery":"Pickup only"} · ${x.gst?"GST":"No GST"} · ${x.emi?"EMI":"No EMI"} · ${esc(x.warranty||"No warranty")}</small></div>`).join("")}`:"";
+}
+function offerDrawer(l){
+  modal(`<h2 id="mt" style="font-size:18px">Offer for ${esc(l.material_type)} · ${esc(l.site_name)}</h2><form id="of" style="display:grid;gap:12px">
+   <label>Quantity (${esc(l.unit)})<input name="q" type="number" min="1" required value="${esc(l.quantity)}"></label>
+   <label>Offer price (₹)<input name="p" type="number" min="1" required></label>
+   <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="d" style="width:auto"> Delivery required</label>
+   <div class="row"><button class="btn" type="submit">Send offer</button><button class="btn alt" type="button" data-act="close">Cancel</button></div></form>${matchedRes(l.material_type)}`,{drawer:true});
+  $("#of").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);
+    const o={order_id:"O"+Date.now(),listing_id:l._id,site_id:l.site_id,site_name:l.site_name,reseller_id:S.p.survey_profile?.name||"",buyer_uid:S.user.uid,seller_uid:l.owner_uid,material_type:l.material_type,quantity_requested:+d.get("q"),offer_price_inr:+d.get("p"),delivery_required:d.has("d"),status:"Requested",created_at:new Date().toISOString()};
+    try{const r=await addDoc(collection(db,"orders"),o);S.orders.push({_id:r.id,...o});close();toast("Offer sent");R()}catch{toast("Could not send. Try again.")}};
+}
+function lotDrawer(l){
+  const n=!l;l=l||{material_type:"Steel",quantity:"",unit:"kg",condition:"Used",asking_price_inr:"",estimated_new_price_inr:"",status:"Active Surplus"};
+  modal(`<h2 id="mt" style="font-size:18px">${n?"Add surplus lot":"Manage lot"}</h2><form id="lf" style="display:grid;gap:12px">
+   ${n?`<label>Site<select name="site">${S.sites.map(s=>`<option value="${esc(s.site_id)}">${esc(s.site_id)} · ${esc(s.site_name)}</option>`).join("")}</select></label>
+   <label>Material<select name="m">${MATS.map(m=>`<option>${m}</option>`).join("")}</select></label>
+   <label>Quantity<input name="q" type="number" min="1" required></label><label>Unit<input name="u" required value="kg"></label>
+   <label>Condition<select name="c"><option>Used</option><option>New</option></select></label>`:""}
+   <label>Asking price (₹)<input name="a" type="number" min="0" value="${esc(l.asking_price_inr)}"></label>
+   <label>Estimated new price (₹)<input name="e" type="number" min="0" value="${esc(l.estimated_new_price_inr)}"></label>
+   ${n?"":`<label>Status<select name="s">${["Active Surplus","Reserved","Sold"].map(s=>`<option ${l.status===s?"selected":""}>${s}</option>`).join("")}</select></label>`}
+   <div class="row"><button class="btn" type="submit">Save lot</button><button class="btn alt" type="button" data-act="close">Cancel</button></div></form>`,{drawer:true});
+  $("#lf").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+    try{
+      if(n){const s=S.sites.find(x=>x.site_id===d.site),st=`${s.site_name}, ${s.location}`,
+        L={listing_id:"L"+Date.now(),owner_uid:S.user.uid,site_id:s.site_id,site_name:s.site_name,location:s.location,material_type:d.m,quantity:+d.q,unit:d.u,condition:d.c,estimated_new_price_inr:+d.e||0,asking_price_inr:+d.a||0,status:"Active Surplus",pile_id:null,latest_inspection_id:null,
+        multilingual:{en:`${d.q} ${d.u} of ${d.m} available at ${st}.`,hi:`${st} पर ${d.m} उपलब्ध: ${d.q} ${d.u}।`,kn:`${st} ನಲ್ಲಿ ${d.m} ಲಭ್ಯ: ${d.q} ${d.u}.`},created_at:new Date().toISOString()};
+        const r=await addDoc(collection(db,"surplus_listings"),L);S.listings.push({_id:r.id,...L})}
+      else{const u={asking_price_inr:+d.a||0,estimated_new_price_inr:+d.e||0,status:d.s};await updateDoc(doc(db,"surplus_listings",l._id),u);Object.assign(l,u)}
+      close();toast("Lot saved");R();
+    }catch{toast("Could not save. Try again.")}};
+}
+
+/* ---------- tab 4: settings ---------- */
+function settings(){
+  const sp=S.p.survey_profile||{},r=role(),local=!!localStorage.getItem("ss_hf_token");
+  return `<div class="grid g2"><div class="card"><h2>Workspace role</h2><div class="chips"><button class="chip" aria-pressed="${r==="contractor"}" data-act="role" data-v="contractor">Contractor</button><button class="chip" aria-pressed="${r==="reseller"}" data-act="role" data-v="reseller">Reseller</button></div></div>
+  <div class="card"><h2>Language and registry</h2><label>Default listing language<select id="slang">${[["en","English"],["hi","Hindi"],["kn","Kannada"]].map(([c,n])=>`<option value="${c}" ${(S.p.language||"en")===c?"selected":""}>${n}</option>`).join("")}</select></label>
+   <p class="num" style="margin:12px 0;color:var(--mut)">construction_sites: ${S.sites.length} · resellers: ${S.resellers.length}<br>surplus_listings: ${S.listings.length} · pile_inspections: ${S.insp.length}</p>
+   <div class="row"><button class="btn alt" data-act="sync">Sync registry</button><button class="btn bad" data-act="signout">Sign out</button></div></div>
+  <div class="card"><h2>Profile</h2><form id="pf" style="display:grid;gap:14px">${surveyFields(r,sp)}<button class="btn" type="submit">Save profile</button></form></div>
+  <div class="card"><h2>Vision AI</h2><label>Model<select id="smodel">${MODELS.map(m=>`<option ${(localStorage.getItem("ss_model")||MODELS[0])===m?"selected":""}>${m}</option>`).join("")}</select></label>
+   <p style="margin:12px 0">Connection: <span class="tag ${S.cfgToken||local?"t-em":"t-red"}">${local?"Custom local override":S.cfgToken?"Connected via cloud config":"Not connected"}</span></p>
+   <label>Personal token (kept in this browser only)<input id="stok" type="password" autocomplete="off"></label>
+   <div class="row" style="margin-top:10px"><button class="btn" data-act="settok">Save token</button><button class="btn alt" data-act="clrtok">Clear token</button></div></div></div>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{
+  const c=e.target.closest(".chip");
+  if(c&&c.closest("[data-chips]")){const g=c.closest("[data-chips]");if(g.dataset.chips==="ptype")g.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")!=="true");return}
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset;
+  if(a==="pick"){try{await saveProfile({active_role:d.v});close();S.p.onboarding_completed?shell():surveyModal(d.v)}catch{toast("Could not save. Try again.")}}
+  else if(a==="tab"){S.tab=+d.i;S.sub=0;R()}
+  else if(a==="sub"){S.sub=+d.i;R()}
+  else if(a==="analyze")analyze();
+  else if(a==="publish")publish();
+  else if(a==="lang"){S.lang[d.id]=d.v;R()}
+  else if(a==="mat"){S.f.mat=d.v;R()}
+  else if(a==="offer")offerDrawer(S.listings.find(l=>l._id===d.id));
+  else if(a==="manage")lotDrawer(S.listings.find(l=>l._id===d.id));
+  else if(a==="addlot")lotDrawer(null);
+  else if(a==="close")close();
+  else if(a==="ostat"){try{await updateDoc(doc(db,"orders",d.id),{status:d.v});S.orders.find(o=>o._id===d.id).status=d.v;R()}catch{toast("Could not update. Try again.")}}
+  else if(a==="role"){try{await saveProfile({active_role:d.v,survey_profile:S.p[`profile_${d.v}`]||S.p.survey_profile});if(!S.p[`profile_${d.v}`]){surveyModal(d.v);return}S.tab=0;S.sub=0;R()}catch{toast("Could not switch. Try again.")}}
+  else if(a==="sync"){await load();R();toast("Registry synced")}
+  else if(a==="settok"){const v=$("#stok").value.trim();if(v){localStorage.setItem("ss_hf_token",v);R();toast("Token saved")}}
+  else if(a==="clrtok"){localStorage.removeItem("ss_hf_token");R();toast("Token cleared")}
+  else if(a==="signout"){DB.users=null;persist();location.reload()}
+});
+document.addEventListener("input",e=>{
+  const i=e.target.id,m={sq:["sq","#sites",sitesTbl],rq:["rq","#rs",resTbl],mq:["q","#mk",mkGrid]};
+  if(m[i]){S.f[m[i][0]]=e.target.value;$(m[i][1]).innerHTML=m[i][2]()}
+});
+document.addEventListener("change",async e=>{
+  const i=e.target.id,v=e.target.value;
+  if(i==="ss"){S.f.ss=v;$("#sites").innerHTML=sitesTbl()}
+  else if(i==="rm"){S.f.rm=v;$("#rs").innerHTML=resTbl()}
+  else if(i==="mcond"){S.f.cond=v;$("#mk").innerHTML=mkGrid()}
+  else if(i==="msort"){S.f.sort=v;$("#mk").innerHTML=mkGrid()}
+  else if(i==="smodel")localStorage.setItem("ss_model",v);
+  else if(i==="slang"){await saveProfile({language:v});toast("Language saved")}
+  else if(["mC","mA","mL"].includes(i)){
+    const a=+$("#mA").value,l=+$("#mL").value||0,b=avgRate($("#mC").value);
+    $("#mOut").textContent=!a?"Enter an asking rate to see your net margin per unit.":!b?"No local rate on record for this commodity.":`Benchmark ${inr(b)} − cost ${inr(a+l)} = ${inr(b-a-l)} per unit`;
+  }
+});
+document.addEventListener("input",e=>{if(["mA","mL"].includes(e.target.id))e.target.dispatchEvent(new Event("change",{bubbles:true}))});
+document.addEventListener("submit",async e=>{
+  if(e.target.id!=="pf")return;e.preventDefault();
+  try{const sp=readSurvey(e.target),r=role();await saveProfile({survey_profile:sp,[`profile_${r}`]:sp});toast("Profile saved");R()}catch{toast("Could not save. Try again.")}
+});
+</script>
+</body>
+</html>
