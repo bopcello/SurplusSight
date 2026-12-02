@@ -466,3 +466,26 @@ there is an issue. overwrite whole cloud repo with commit "built app v1.0.0"
 
 - Checked `git status --short`, `git branch -a`, and `git remote -v` (`main` -> `https://github.com/bopcello/SurplusSight.git`).
 - Staged all tracked/untracked workspace files (verifying `hf token.txt` remains excluded via `.gitignore`), created commit `"built app v1.0.0"`, and force-pushed to `origin/main`.
+
+
+---
+
+## Prompt 14
+
+- **Timestamp (Local):** `2026-12-02T11:06:43+05:30`
+- **Timestamp (UTC):** `2026-12-02T05:36:43Z`
+- **Open / Referenced Files:**
+  - Active Document: `d:\Experiments\git avalanche 2026 prompathon\Home.html` (cursor line 1)
+  - Other Open Documents: `js/app.js`, `README.md`, `css/app.css`, `3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+
+### Verbatim Prompt
+
+```text
+remove the dashboard under each tab. are you sure this is the ui you built?
+```
+
+### Context Retrieved With This Prompt
+
+- Inspected `git log -n 4 --oneline`, `git show --stat HEAD`, `git show --stat f230a27`, and `git show --stat 0d48f1f`.
+- Discovered that remote commit `02faade` (merged at `0d48f1f`) had replaced `Home.html` with a different standalone file, and commit `7073234` had subsequently overwritten `Home.html` with the 1-line placeholder `<!--Build the whole UI here and add as many pages as you like. -->`.
+- Restored the modular 4-tab `Home.html` from `f230a27` (`git checkout f230a27 -- Home.html`), verified DOM IDs and copy rules via `verify_app.js`, and pushed the fix to `origin/main`.
