@@ -654,3 +654,24 @@ route it through openrouter/free
 - Queried `https://openrouter.ai/api/v1/models` and verified `openrouter/free` (`['text', 'image']`), `google/gemma-4-26b-a4b-it:free`, `google/gemma-4-31b-it:free`, and `nvidia/nemotron-3.5-super-vl:free` are live free multimodal endpoints.
 - Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) to default to `openrouter/free` via `https://openrouter.ai/api/v1/chat/completions`, with an **OpenRouter API Key** input in **Settings** (`localStorage` key `ss_openrouter_key`, plus optional `app_config/vision.openrouter_key` support).
 - Verified `node --check` and `verify_app.js`, then committed and pushed to `origin/main`.
+
+
+---
+
+## Prompt 19
+
+- **Timestamp (Local):** `2026-12-02T11:30:27+05:30`
+- **Timestamp (UTC):** `2026-12-02T06:00:27Z`
+- **Open / Referenced Files:**
+  - Other Open Documents: `Home.html`, `README.md`, `js/vision-engine.js`, `firestore.rules`, `js/app.js`
+
+### Verbatim Prompt
+
+```text
+hide my own listings in the marketplace
+```
+
+### Context Retrieved With This Prompt
+
+- Updated `renderMarketplace()` in [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) to exclude listings where `l.owner_uid === state.user.uid` (keeping user-owned lots in **My Listings**).
+- Verified with `node --check js/app.js` and `verify_app.js`, then committed and pushed to `origin/main`.

@@ -1252,6 +1252,7 @@ function renderMarketplace() {
   const f = state.filters;
   const isContractor = state.activeRole === "contractor";
   let items = state.listings.filter((l) => {
+    if (l.owner_uid && state.user?.uid && l.owner_uid === state.user.uid) return false;
     const q = f.marketSearch.toLowerCase();
     const matchText =
       !q ||
