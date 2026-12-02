@@ -632,3 +632,25 @@ select only free models
 - Probed all **46** multimodal (`image` input) models on `https://router.huggingface.co/v1/chat/completions` blindly using `hf token.txt` in memory.
 - Confirmed **46 / 46** models returned `HTTP 402` (`HTTP 200 models: []`, `Non-402 responses: []`), because the connected Hugging Face account's monthly free Inference Providers credit quota is exhausted.
 - Reported the exact block to the user with instructions to apply a fresh HF token with remaining free monthly quota in **Settings → Optional Personal HF Token Override** (or add credits/PRO on Hugging Face).
+
+
+---
+
+## Prompt 18
+
+- **Timestamp (Local):** `2026-12-02T11:28:49+05:30`
+- **Timestamp (UTC):** `2026-12-02T05:58:49Z`
+- **Open / Referenced Files:**
+  - Other Open Documents: `Home.html`, `README.md`, `js/vision-engine.js`, `firestore.rules`, `js/app.js`
+
+### Verbatim Prompt
+
+```text
+route it through openrouter/free
+```
+
+### Context Retrieved With This Prompt
+
+- Queried `https://openrouter.ai/api/v1/models` and verified `openrouter/free` (`['text', 'image']`), `google/gemma-4-26b-a4b-it:free`, `google/gemma-4-31b-it:free`, and `nvidia/nemotron-3.5-super-vl:free` are live free multimodal endpoints.
+- Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) to default to `openrouter/free` via `https://openrouter.ai/api/v1/chat/completions`, with an **OpenRouter API Key** input in **Settings** (`localStorage` key `ss_openrouter_key`, plus optional `app_config/vision.openrouter_key` support).
+- Verified `node --check` and `verify_app.js`, then committed and pushed to `origin/main`.

@@ -12,6 +12,7 @@ import {
 import { syncAndLoadRegistries, MATERIAL_FACTORS } from "./data-registry.js";
 import {
   SUPPORTED_VISION_MODELS,
+  getModelProvider,
   processCaptureToDataUrl,
   analyzePileWithVLM,
   computeTemporalComparison,
@@ -65,6 +66,7 @@ const state = {
     return valid ? saved : SUPPORTED_VISION_MODELS[0].id;
   })(),
   localHfToken: localStorage.getItem("ss_hf_token_override") || "",
+  localOpenRouterKey: localStorage.getItem("ss_openrouter_key") || "",
   capture: {
     siteId: "S001",
     pileId: "PILE-S001-A",
@@ -155,6 +157,15 @@ function refreshIcons() {
 
 function getEffectiveHfToken() {
   return state.localHfToken || state.visionConfig?.hf_token || "";
+}
+
+function getEffectiveOpenRouterKey() {
+  return state.localOpenRouterKey || state.visionConfig?.openrouter_key || "";
+}
+
+function isVisionConnected() {
+  const provider = getModelProvider(state.selectedModel);
+  return provider === "openrouter" ? Boolean(getEffectiveOpenRouterKey()) : Boolean(getEffectiveHfToken());
 }
 
 function openDrawer(title, bodyHtml) {
@@ -563,8 +574,8 @@ function renderContractorDashboard() {
           <h2 class="panel-title">Vision AI Photo Capture &amp; Temporal Pile Inspector</h2>
           <p class="panel-desc">Capture or upload a site photo, apply Edge Privacy Blur, and compare volume against the prior inspection to classify Supplies vs. Surplus piles.</p>
         </div>
-        <span class="badge ${getEffectiveHfToken() ? "badge-emerald" : "badge-amber"}">
-          ${getEffectiveHfToken() ? "Vision AI Connected" : "Token Required in Settings"}
+        <span class="badge ${isVisionConnected() ? "badge-emerald" : "badge-amber"}">
+          ${isVisionConnected() ? `Vision AI Connected (${escapeHtml(state.selectedModel)})` : "API Key Required in Settings"}
         </span>
       </div>
 
@@ -778,9 +789,16 @@ function bindContractorDashboardEvents() {
   });
 
   document.getElementById("btn-run-vision")?.addEventListener("click", async () => {
-    const token = getEffectiveHfToken();
-    if (!token) {
-      showToast("Configure Hugging Face token in Settings first.", true);
+    const provider = getModelProvider(state.selectedModel);
+    const hfToken = getEffectiveHfToken();
+    const openRouterKey = getEffectiveOpenRouterKey();
+    if ((provider === "openrouter" && !openRouterKey) || (provider === "huggingface" && !hfToken)) {
+      showToast(
+        provider === "openrouter"
+          ? "Add your free OpenRouter API key in Settings first."
+          : "Configure Hugging Face token in Settings first.",
+        true
+      );
       return;
     }
     const siteName =
@@ -802,7 +820,8 @@ function bindContractorDashboardEvents() {
         siteName,
         pileId: state.capture.pileId,
         modelId: state.selectedModel,
-        hfToken: token
+        hfToken,
+        openRouterKey
       });
 
       const previousInspection = state.inspections.find((i) => i.pile_id === state.capture.pileId) || null;
@@ -1925,13 +1944,21 @@ function renderSettings() {
           </select>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg-elevated);border:1px solid var(--border-steel);border-radius:var(--radius-sm);">
-          <span>Token Status</span>
-          <span class="badge ${state.localHfToken || cloudTokenPresent ? "badge-emerald" : "badge-amber"}">
-            ${state.localHfToken ? "Custom Local Override" : cloudTokenPresent ? "Connected via Cloud Config" : "Not Configured"}
+          <span>Active Provider Status</span>
+          <span class="badge ${isVisionConnected() ? "badge-emerald" : "badge-amber"}">
+            ${isVisionConnected() ? `Connected (${getModelProvider(state.selectedModel) === "openrouter" ? "OpenRouter" : "HF Router"})` : "Key Required"}
           </span>
         </div>
         <div class="field-group">
-          <label class="field-label" for="set-local-token">Optional Personal HF Token Override</label>
+          <label class="field-label" for="set-openrouter-key">OpenRouter API Key (for openrouter/free &amp; :free models)</label>
+          <div style="display:flex;gap:8px;">
+            <input id="set-openrouter-key" class="input mono" type="password" value="${escapeHtml(state.localOpenRouterKey)}" placeholder="sk-or-v1-..." />
+            <button type="button" id="btn-save-or-key" class="btn btn-sm">Apply</button>
+            <button type="button" id="btn-clear-or-key" class="btn btn-sm">Clear</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="set-local-token">Optional Personal HF Token Override ${cloudTokenPresent ? "(Cloud Config Active)" : ""}</label>
           <div style="display:flex;gap:8px;">
             <input id="set-local-token" class="input mono" type="password" value="${escapeHtml(state.localHfToken)}" />
             <button type="button" id="btn-save-local-token" class="btn btn-sm">Apply</button>
@@ -1976,7 +2003,23 @@ function renderSettings() {
   document.getElementById("set-vision-model")?.addEventListener("change", (e) => {
     state.selectedModel = e.target.value;
     localStorage.setItem("ss_vision_model", state.selectedModel);
+    renderSettings();
     showToast("Vision model updated.");
+  });
+
+  document.getElementById("btn-save-or-key")?.addEventListener("click", () => {
+    const val = document.getElementById("set-openrouter-key").value.trim();
+    state.localOpenRouterKey = val;
+    localStorage.setItem("ss_openrouter_key", val);
+    renderSettings();
+    showToast("OpenRouter API key applied.");
+  });
+
+  document.getElementById("btn-clear-or-key")?.addEventListener("click", () => {
+    state.localOpenRouterKey = "";
+    localStorage.removeItem("ss_openrouter_key");
+    renderSettings();
+    showToast("OpenRouter API key cleared.");
   });
 
   document.getElementById("btn-save-local-token")?.addEventListener("click", () => {

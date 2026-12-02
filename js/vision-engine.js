@@ -1,25 +1,49 @@
 import { MATERIAL_FACTORS } from "./data-registry.js";
 
 export const HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions";
+export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 export const SUPPORTED_VISION_MODELS = [
   {
+    id: "openrouter/free",
+    label: "OpenRouter Free Router (openrouter/free)",
+    provider: "openrouter"
+  },
+  {
+    id: "google/gemma-4-26b-a4b-it:free",
+    label: "Gemma 4 26B A4B (:free via OpenRouter)",
+    provider: "openrouter"
+  },
+  {
+    id: "google/gemma-4-31b-it:free",
+    label: "Gemma 4 31B (:free via OpenRouter)",
+    provider: "openrouter"
+  },
+  {
+    id: "nvidia/nemotron-3.5-super-vl:free",
+    label: "Nemotron 3.5 Super VL (:free via OpenRouter)",
+    provider: "openrouter"
+  },
+  {
     id: "Qwen/Qwen3-VL-8B-Instruct",
-    label: "Qwen3-VL-8B-Instruct (Fast Default)"
+    label: "Qwen3-VL-8B-Instruct (HF Router)",
+    provider: "huggingface"
   },
   {
     id: "Qwen/Qwen3-VL-30B-A3B-Instruct",
-    label: "Qwen3-VL-30B-A3B-Instruct (High Detail)"
-  },
-  {
-    id: "google/gemma-3-12b-it",
-    label: "Gemma-3-12B-IT (Multimodal)"
-  },
-  {
-    id: "meta-llama/Llama-4-Scout-17B-16E-Instruct",
-    label: "Llama-4-Scout-17B-16E-Instruct"
+    label: "Qwen3-VL-30B-A3B-Instruct (HF Router)",
+    provider: "huggingface"
   }
 ];
+
+export function getModelProvider(modelId) {
+  const found = SUPPORTED_VISION_MODELS.find((m) => m.id === modelId);
+  if (found) return found.provider;
+  if (String(modelId || "").startsWith("openrouter/") || String(modelId || "").endsWith(":free")) {
+    return "openrouter";
+  }
+  return "huggingface";
+}
 
 /**
  * Resizes an image (File/Blob or HTMLCanvasElement/HTMLVideoElement) to maxDim,
@@ -98,9 +122,18 @@ function loadImageFromBlob(blob) {
  * Calls Hugging Face Inference Providers OpenAI-compatible Vision API
  * and returns a normalized structured pile inspection report.
  */
-export async function analyzePileWithVLM({ dataUrl, siteName, pileId, modelId, hfToken }) {
-  if (!hfToken) {
-    throw new Error("Vision AI token is not configured. Check Settings or Cloud Config.");
+export async function analyzePileWithVLM({ dataUrl, siteName, pileId, modelId, hfToken, openRouterKey }) {
+  const chosenModel = modelId || SUPPORTED_VISION_MODELS[0].id;
+  const provider = getModelProvider(chosenModel);
+  const apiUrl = provider === "openrouter" ? OPENROUTER_URL : HF_ROUTER_URL;
+  const authToken = provider === "openrouter" ? openRouterKey : hfToken;
+
+  if (!authToken) {
+    throw new Error(
+      provider === "openrouter"
+        ? "OpenRouter API key is required for openrouter/free. Add your free OpenRouter key in Settings."
+        : "Hugging Face token is not configured. Check Settings or Cloud Config."
+    );
   }
 
   const systemPrompt = [
@@ -129,14 +162,20 @@ export async function analyzePileWithVLM({ dataUrl, siteName, pileId, modelId, h
 
   const userPrompt = `Inspect construction site "${siteName}" (Pile ID: ${pileId}). Identify each distinct material pile, estimate quantity, condition, and normalized volume_index (0-100).`;
 
-  const response = await fetch(HF_ROUTER_URL, {
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${authToken}`
+  };
+  if (provider === "openrouter") {
+    headers["HTTP-Referer"] = window.location.origin;
+    headers["X-Title"] = "SurplusSight";
+  }
+
+  const response = await fetch(apiUrl, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${hfToken}`
-    },
+    headers,
     body: JSON.stringify({
-      model: modelId || SUPPORTED_VISION_MODELS[0].id,
+      model: chosenModel,
       temperature: 0.15,
       max_tokens: 900,
       messages: [
