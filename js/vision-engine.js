@@ -4,16 +4,20 @@ export const HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions"
 
 export const SUPPORTED_VISION_MODELS = [
   {
-    id: "Qwen/Qwen2.5-VL-7B-Instruct",
-    label: "Qwen2.5-VL-7B-Instruct (Fast Default)"
+    id: "Qwen/Qwen3-VL-8B-Instruct",
+    label: "Qwen3-VL-8B-Instruct (Fast Default)"
   },
   {
-    id: "meta-llama/Llama-3.2-11B-Vision-Instruct",
-    label: "Llama-3.2-11B-Vision-Instruct"
+    id: "Qwen/Qwen3-VL-30B-A3B-Instruct",
+    label: "Qwen3-VL-30B-A3B-Instruct (High Detail)"
   },
   {
-    id: "Qwen/Qwen2.5-VL-32B-Instruct",
-    label: "Qwen2.5-VL-32B-Instruct (High Detail)"
+    id: "google/gemma-3-12b-it",
+    label: "Gemma-3-12B-IT (Multimodal)"
+  },
+  {
+    id: "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+    label: "Llama-4-Scout-17B-16E-Instruct"
   }
 ];
 
@@ -150,6 +154,11 @@ export async function analyzePileWithVLM({ dataUrl, siteName, pileId, modelId, h
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");
+    if (response.status === 402) {
+      throw new Error(
+        "Hugging Face Inference Providers credits are exhausted on the connected token (HTTP 402). Add credits / PRO on Hugging Face or apply another HF token in Settings."
+      );
+    }
     throw new Error(`Vision API error (${response.status}): ${errText.slice(0, 220) || response.statusText}`);
   }
 

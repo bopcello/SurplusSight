@@ -524,3 +524,28 @@ similarly for reseller as well. we want them to be able to add their own store. 
   - Updated `renderMarketplace()` so Contractors see all verified Resellers (`R001`–`R050` + custom stores) and Resellers see all Construction Sites (`S001`–`S020` + custom sites).
   - Replaced the DB site dropdown with custom site name/location inputs in Vision AI capture and `openAddListingDrawer()`, added `openAddSiteDrawer()` for contractors and `openAddStoreDrawer()` for resellers, and marked published `surplus_listings` documents with `is_public: true`.
 - Verified `node --check js/app.js` and `verify_app.js`, then committed and pushed to `origin/main`.
+
+
+---
+
+## Prompt 16
+
+- **Timestamp (Local):** `2026-12-02T11:17:41+05:30`
+- **Timestamp (UTC):** `2026-12-02T05:47:41Z`
+- **Open / Referenced Files:**
+  - Active Document: `d:\Experiments\git avalanche 2026 prompathon\Home.html` (cursor line 174)
+  - Other Open Documents: `js/app.js`, `README.md`, `css/app.css`, `3EB03400A4ED2E2547C28E-Sample_PPT_Prompt_A_Thon.pptx`
+  - Uploaded Image: `C:/Users/Salil/.gemini/antigravity/brain/c19a93f1-ed20-4945-994a-bf71ec9a7ede/.user_uploaded/media_1796190440794_932fb5ef.png` (showing `Vision API error (400): model 'Qwen/Qwen2.5-VL-7B-Instruct' is not supported by any provider you have enabled`)
+
+### Verbatim Prompt
+
+```text
+resolve error and make sure any vision model is connected to the product
+```
+
+### Context Retrieved With This Prompt
+
+- Queried `https://router.huggingface.co/v1/models` blindly using `hf token.txt` in memory (without printing or logging the token) and confirmed `Qwen/Qwen2.5-VL-7B-Instruct` is no longer listed on Hugging Face Router, while `Qwen/Qwen3-VL-8B-Instruct`, `Qwen/Qwen3-VL-30B-A3B-Instruct`, `google/gemma-3-12b-it`, and `meta-llama/Llama-4-Scout-17B-16E-Instruct` are live multimodal vision models.
+- Tested live inference on those 4 models via `https://router.huggingface.co/v1/chat/completions`, observing HTTP `402` (*Inference Providers credits exhausted on the HF account*).
+- Updated [`js/vision-engine.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/vision-engine.js) and [`js/app.js`](file:///d:/Experiments/git%20avalanche%202026%20prompathon/js/app.js) to default to `Qwen/Qwen3-VL-8B-Instruct`, migrate any cached `localStorage` model selection, and surface a clear HTTP 402 credit message if credits are exhausted.
+- Verified JS syntax (`node --check`) and `verify_app.js`, then committed and pushed to `origin/main`.

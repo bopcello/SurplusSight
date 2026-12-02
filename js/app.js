@@ -59,7 +59,11 @@ const state = {
   inspections: [],
   orders: [],
   visionConfig: null,
-  selectedModel: localStorage.getItem("ss_vision_model") || SUPPORTED_VISION_MODELS[0].id,
+  selectedModel: (() => {
+    const saved = localStorage.getItem("ss_vision_model");
+    const valid = SUPPORTED_VISION_MODELS.some((m) => m.id === saved);
+    return valid ? saved : SUPPORTED_VISION_MODELS[0].id;
+  })(),
   localHfToken: localStorage.getItem("ss_hf_token_override") || "",
   capture: {
     siteId: "S001",
